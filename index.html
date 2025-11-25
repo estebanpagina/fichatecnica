@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Dashboard | Mesa de Servicio TIC</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  /* --- ESTILOS (Mantenemos tu diseño profesional) --- */
+  :root {
+    --primary: #10b981;
+    --primary-dark: #059669;
+    --primary-light: #d1fae5;
+    --secondary: #3b82f6;
+    --bg-body: #f3f4f6;
+    --bg-card: #ffffff;
+    --text-main: #1f2937;
+    --text-muted: #6b7280;
+    --border: #e5e7eb;
+    --radius: 12px;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --transition: all 0.25s ease;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-body);
+    color: var(--text-main);
+  }
+
+  a { text-decoration: none; color: inherit; }
+
+  /* Navbar */
+  .navbar {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 50;
+    padding: 0.75rem 1.5rem;
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 1.2rem;
+  }
+  .brand-text h1 { margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--text-main); }
+  .brand-text span { font-size: 0.8rem; color: var(--text-muted); }
+
+  .user-profile { display: flex; align-items: center; gap: 10px; }
+  .status-badge {
+    padding: 4px 12px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .status-dot { width: 8px; height: 8px; background: var(--primary); border-radius: 50%; animation: pulse 2s infinite; }
+
+  /* Layout */
+  .container {
+    max-width: 1200px; margin: 2rem auto; padding: 0 1.5rem;
+    display: grid; grid-template-columns: 1fr 320px; gap: 2rem;
+    animation: fadeIn 0.5s ease-out;
+  }
+  @media (max-width: 992px) { .container { grid-template-columns: 1fr; } }
+
+  /* Cards */
+  .card {
+    background: var(--bg-card); border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 1.5rem;
+    box-shadow: var(--shadow-sm); margin-bottom: 1.5rem;
+    transition: var(--transition);
+  }
+  .card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+  .card-title { margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--text-main); }
+
+  /* Stats Grid */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1rem; margin-bottom: 2rem;
+  }
+  .stat-item {
+    background: #f9fafb; padding: 1rem; border-radius: var(--radius);
+    text-align: center; border: 1px solid var(--border); transition: var(--transition);
+  }
+  .stat-item:hover { border-color: var(--primary); background: var(--primary-light); }
+  .stat-val { font-size: 1.8rem; font-weight: 800; color: var(--text-main); display: block; }
+  .stat-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* Actions Grid */
+  .actions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+  .action-btn {
+    display: flex; flex-direction: column; gap: 10px; padding: 1.2rem;
+    background: white; border: 1px solid var(--border); border-radius: var(--radius);
+    cursor: pointer; transition: var(--transition); text-align: left;
+    position: relative; overflow: hidden;
+  }
+  .action-btn:hover { border-color: var(--primary); box-shadow: var(--shadow-md); }
+  .action-btn::after {
+    content: ''; position: absolute; bottom: 0; left: 0; width: 0%; height: 3px;
+    background: var(--primary); transition: width 0.3s ease;
+  }
+  .action-btn:hover::after { width: 100%; }
+  .action-icon { width: 40px; height: 40px; background: var(--primary-light); color: var(--primary-dark); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 5px; }
+  .action-title { font-weight: 700; font-size: 0.95rem; }
+  .action-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; }
+
+  /* UI Elements */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 0.6rem 1.2rem;
+    border-radius: 8px; font-weight: 600; font-size: 0.9rem;
+    cursor: pointer; border: none; transition: var(--transition);
+  }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+  .btn-outline:hover { border-color: var(--text-muted); background: #f9fafb; }
+  .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+
+  .quick-link {
+    display: flex; align-items: center; gap: 12px; padding: 12px;
+    border-radius: 8px; color: var(--text-muted); font-weight: 500; transition: var(--transition);
+  }
+  .quick-link:hover { background: var(--bg-body); color: var(--primary); }
+  .quick-link i { width: 20px; text-align: center; }
+
+  .activity-list { display: flex; flex-direction: column; gap: 10px; }
+  .activity-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px; border-bottom: 1px solid #f3f4f6;
+  }
+  .activity-icon {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: #e0e7ff; color: #4338ca;
+    display: flex; align-items: center; justify-content: center; font-size: 0.8rem; flex-shrink: 0;
+  }
+  
+  .search-wrapper { position: relative; margin-top: 1.5rem; }
+  .search-input {
+    width: 100%; padding: 12px 12px 12px 45px;
+    border: 1px solid var(--border); border-radius: 10px;
+    font-size: 0.95rem; outline: none; transition: var(--transition);
+  }
+  .search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+  .search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+
+  /* Toast */
+  #toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+  .toast {
+    background: white; border-left: 4px solid var(--primary);
+    padding: 16px 20px; border-radius: 4px;
+    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+    display: flex; align-items: center; gap: 12px;
+    animation: slideIn 0.3s ease-out;
+  }
+  .toast.error { border-left-color: #ef4444; }
+
+  @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes spin { 100% { transform: rotate(360deg); } }
+  .fa-spin-custom { animation: spin 1s linear infinite; }
+</style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<nav class="navbar">
+  <div class="brand">
+    <div class="brand-logo"><i class="fa-solid fa-server"></i></div>
+    <div class="brand-text">
+      <h1>Mesa de Servicio TIC</h1>
+      <span>Panel de Gestión v2.0</span>
+    </div>
+  </div>
+  <div class="user-profile">
+    <div class="status-badge" id="systemStatus">
+      <div class="status-dot"></div> Operativo
+    </div>
+    <button class="btn btn-sm btn-outline" id="syncBtn">
+      <i class="fa-solid fa-rotate"></i> <span id="syncText">Sincronizar</span>
+    </button>
+  </div>
+</nav>
+
+<main class="container">
+  
+  <section>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Resumen General</h2>
+          <span style="font-size:0.85rem; color:var(--text-muted)">Estado de inventario y personal</span>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-item">
+            <i class="fa-solid fa-users" style="color:#10b981; margin-bottom:5px"></i>
+            <span class="stat-val" id="kClientes">0</span>
+            <span class="stat-label">Clientes</span>
+        </div>
+        <div class="stat-item">
+            <i class="fa-solid fa-laptop" style="color:#f59e0b; margin-bottom:5px"></i>
+            <span class="stat-val" id="kEquipos">0</span>
+            <span class="stat-label">Equipos</span>
+        </div>
+        <div class="stat-item">
+            <i class="fa-solid fa-user-gear" style="color:#6366f1; margin-bottom:5px"></i>
+            <span class="stat-val" id="kTecnicos">0</span>
+            <span class="stat-label">Técnicos</span>
+        </div>
+      </div>
+
+      <div style="height: 200px; display:flex; justify-content:center; align-items:center; margin-bottom:20px; position:relative;">
+        <canvas id="statusChart"></canvas>
+      </div>
+
+      <div class="search-wrapper">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="search" id="globalSearch" class="search-input" placeholder="Buscar cliente, equipo, modelo..." />
+      </div>
+    </div>
+
+    <h3 style="margin-bottom:1rem; color:var(--text-main)">Gestión Rápida</h3>
+    <div class="actions-grid">
+      <div class="action-btn" onclick="location.href='clientes.html'">
+        <div class="action-icon"><i class="fa-solid fa-user-plus"></i></div>
+        <div class="action-title">Clientes</div>
+        <div class="action-desc">Administrar base de datos de usuarios.</div>
+      </div>
+
+      <div class="action-btn" onclick="location.href='equipos.html'">
+        <div class="action-icon"><i class="fa-solid fa-computer"></i></div>
+        <div class="action-title">Equipos</div>
+        <div class="action-desc">Inventario de hardware y activos.</div>
+      </div>
+
+      <div class="action-btn" onclick="location.href='mantenimiento.html'">
+        <div class="action-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+        <div class="action-title">Mantenimiento</div>
+        <div class="action-desc">Zona técnica y trabajos en taller.</div>
+      </div>
+
+      <div class="action-btn" onclick="location.href='factura.html'">
+        <div class="action-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+        <div class="action-title">Facturación</div>
+        <div class="action-desc">Cobros y cierre de servicios.</div>
+      </div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card">
+        <h3 class="card-title" style="margin-bottom:15px; padding-bottom:10px; border-bottom:1px solid #eee;">Menú</h3>
+        <nav style="display:flex; flex-direction:column; gap:4px;">
+            <a href="clientes.html" class="quick-link"><i class="fa-solid fa-users"></i> Clientes</a>
+            <a href="equipos.html" class="quick-link"><i class="fa-solid fa-laptop"></i> Equipos</a>
+            <a href="tecnicos.html" class="quick-link"><i class="fa-solid fa-user-doctor"></i> Técnicos</a>
+            <a href="mantenimiento.html" class="quick-link"><i class="fa-solid fa-tools"></i> Mantenimiento</a>
+            <a href="factura.html" class="quick-link"><i class="fa-solid fa-receipt"></i> Facturas</a>
+        </nav>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title" style="margin-bottom:1rem;">Equipos Recientes</h3>
+      <div class="activity-list" id="recentList">
+        <div style="text-align:center; color:#9ca3af; padding:20px;">
+            <i class="fa-solid fa-spinner fa-spin-custom"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color:white; border:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center">
+            <h3 style="margin:0; font-size:1rem;">Personal</h3>
+            <i class="fa-solid fa-user-check" style="opacity:0.5"></i>
+        </div>
+        <div style="margin-top:20px;">
+            <strong style="font-size:2rem; display:block; color:#4ade80" id="totalTechs">0</strong>
+            <span style="font-size:0.8rem; opacity:0.8">Técnicos Registrados</span>
+        </div>
+    </div>
+  </aside>
+
+</main>
+
+<footer style="text-align:center; padding:2rem; color:var(--text-muted); font-size:0.85rem; border-top:1px solid var(--border); background:white; margin-top:2rem;">
+    Mesa de Servicio TIC &copy; 2025 &mdash; Sistema de Gestión
+</footer>
+
+<script>
+/* --- CONFIGURACIÓN DE APIS (Actualizado con tus enlaces) --- */
+const APIS = {
+    clientes: "https://script.google.com/macros/s/AKfycbxSCYkEZy22IRhMRHUhnKmYCwsb6I4gMWc7V32dhkVyJVnk7BvEusBI09bx-BfpKSnq/exec",
+    equipos: "https://script.google.com/macros/s/AKfycbwdBp5mpF3NddioyAQyc0FjdpMh6chAWKSH6AlIgVdYCb_6LOvPImsPCbGkiJAQBPHa/exec",
+    tecnicos: "https://script.google.com/macros/s/AKfycby5MdiYiLwjBP3Rbrh93Y3SIvlQlMgToTukJwRIu-yOBKqpS2TDECgncTunpvbPQXK4/exec",
+    mantenimiento: "https://script.google.com/macros/s/AKfycbwif0CDBH_AAGMBe68rS7r0UZCPljMmcrTwrnHrtmu2kXWHC4kYfX-Rm9DEJgoZ3MH5/exec",
+    facturas: "https://script.google.com/macros/s/AKfycbyIwUUByHEwosFvSlsKhsLZNuP23cagCr173-ztr2wkIqvxJM4mnlbMIFkNI8NhcceONA/exec"
+};
+
+const DB = 'ms_demo_v1';
+let statusChartInstance = null;
+
+/* UTILS */
+function load(){
+    try {
+        const stored = JSON.parse(localStorage.getItem(DB));
+        // Aseguramos que existan todas las estructuras aunque el storage sea viejo
+        return {
+            clientes: stored?.clientes || [],
+            equipos: stored?.equipos || [],
+            tecnicos: stored?.tecnicos || [],
+            mantenimiento: stored?.mantenimiento || [],
+            facturas: stored?.facturas || []
+        };
+    } catch(e) {
+        return { clientes:[], equipos:[], tecnicos:[], mantenimiento:[], facturas:[] };
+    }
+}
+function save(data){ localStorage.setItem(DB,JSON.stringify(data)); }
+function generateLocalId(p='C'){ return p+'-'+Math.floor(Math.random()*9000+1000).toString(36).toUpperCase(); }
+
+/* TOASTS */
+function showToast(msg, type='success') {
+    const container = document.getElementById('toast-container');
+    const el = document.createElement('div');
+    el.className = `toast ${type === 'error' ? 'error' : ''}`;
+    el.innerHTML = `<i class="fa-solid ${type==='error'?'fa-circle-exclamation':'fa-circle-check'}" style="color:${type==='error'?'#ef4444':'#10b981'}"></i><span>${msg}</span>`;
+    container.appendChild(el);
+    setTimeout(() => { el.style.opacity='0'; setTimeout(()=>el.remove(), 300); }, 4000);
+}
+
+/* SYNC (Conecta a las 5 bases de datos) */
+async function syncDataFromGoogle(manual=false){
+  const btnIcon = document.querySelector('#syncBtn i');
+  const btnText = document.getElementById('syncText');
+  
+  if(manual) { btnIcon.classList.add('fa-spin-custom'); btnText.textContent = '...'; }
+
+  try {
+    // Descargamos todo en paralelo para que sea más rápido
+    const [resCli, resEq, resTec, resMan, resFac] = await Promise.all([
+        fetch(APIS.clientes),
+        fetch(APIS.equipos),
+        fetch(APIS.tecnicos),
+        fetch(APIS.mantenimiento),
+        fetch(APIS.facturas)
+    ]);
+
+    const dCli = await resCli.json();
+    const dEq = await resEq.json();
+    const dTec = await resTec.json();
+    const dMan = await resMan.json();
+    const dFac = await resFac.json();
+
+    // Mapeo de datos (Para asegurar que aunque vengan campos distintos, se guarden bien)
+    const db = {
+        clientes: (Array.isArray(dCli) ? dCli : []).map(r => ({ ...r, id: (r.id||r.ID||generateLocalId('C')).toString() })),
+        equipos: (Array.isArray(dEq) ? dEq : []).map(r => ({ ...r, id: (r.id||r.ID||generateLocalId('E')).toString() })),
+        tecnicos: (Array.isArray(dTec) ? dTec : []).map(r => ({ ...r, id: (r.id||r.ID||generateLocalId('T')).toString() })),
+        mantenimiento: Array.isArray(dMan) ? dMan : [],
+        facturas: Array.isArray(dFac) ? dFac : []
+    };
+
+    save(db);
+    refreshUI();
+
+    if(manual) showToast(`Datos actualizados correctamente`);
+    
+  } catch (err) {
+    console.error(err);
+    if(manual) showToast('Error al conectar con Google Sheets', 'error');
+  } finally {
+    if(manual) { btnIcon.classList.remove('fa-spin-custom'); btnText.textContent = 'Sincronizar'; }
+  }
+}
+
+/* UI UPDATE */
+function refreshUI(){
+  const db = load();
+  
+  // KPIs
+  document.getElementById('kClientes').textContent = db.clientes.length;
+  document.getElementById('kEquipos').textContent = db.equipos.length;
+  document.getElementById('kTecnicos').textContent = db.tecnicos.length;
+  document.getElementById('totalTechs').textContent = db.tecnicos.length;
+
+  // Lista Reciente (Equipos)
+  const list = document.getElementById('recentList');
+  list.innerHTML = '';
+  const ultimos = (db.equipos || []).slice(-5).reverse();
+  
+  if(ultimos.length === 0){
+      list.innerHTML = '<div style="text-align:center; padding:10px; font-size:0.8rem">Sin equipos registrados</div>';
+  } else {
+      ultimos.forEach(eq => {
+        const cli = (db.clientes || []).find(c=>c.id == eq.clienteId) || {nombre:'Cliente General'}; // Usamos == por si es string/num
+        const item = document.createElement('div');
+        item.className = 'activity-item';
+        item.innerHTML = `
+            <div class="activity-icon"><i class="fa-solid fa-laptop"></i></div>
+            <div style="flex:1">
+                <div style="font-weight:600; font-size:0.9rem;">${eq.tipo || 'Equipo'} ${eq.marca || ''}</div>
+                <div style="font-size:0.8rem; color:var(--text-muted)">Cliente: ${cli.nombre}</div>
+            </div>
+        `;
+        list.appendChild(item);
+      });
+  }
+
+  updateChart(db);
+}
+
+/* GRÁFICO (Tipos de Equipos) */
+function updateChart(db) {
+    const ctx = document.getElementById('statusChart').getContext('2d');
+    const tipos = {};
+    (db.equipos || []).forEach(e => { 
+        const t = e.tipo || 'Otros';
+        tipos[t] = (tipos[t]||0) + 1 
+    });
+    
+    const labels = Object.keys(tipos).length ? Object.keys(tipos) : ['Sin Datos'];
+    const data = Object.keys(tipos).length ? Object.values(tipos) : [1];
+    const colors = ['#10b981', '#3b82f6', '#f59e0b', '#6366f1', '#ec4899'];
+
+    if(statusChartInstance) statusChartInstance.destroy();
+
+    statusChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{ data: data, backgroundColor: colors, borderWidth:0 }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'right', labels: { boxWidth: 12, usePointStyle: true } } },
+            cutout: '70%'
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    refreshUI();
+    syncDataFromGoogle(false); // Auto-sync
+    document.getElementById('syncBtn').addEventListener('click', () => syncDataFromGoogle(true));
+});
+</script>
+
+</body>
+</html>

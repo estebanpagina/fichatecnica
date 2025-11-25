@@ -1,0 +1,1178 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Facturación — Mesa de Servicio TIC</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#f5f7fb; --card:#fff; --primary:#2563eb; --muted:#6b7280; --accent:#0b63ff;
+--radius:12px; --border:#e6eefc; --shadow: 0 8px 30px rgba(11,91,255,0.06);
+font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial;
+}
+*{box-sizing:border-box}
+body{margin:0; background:linear-gradient(180deg,#eef6ff 0%,var(--bg) 100%); color:#0b1726; min-height:100vh; line-height:1.5;}
+.wrap{max-width:1200px; margin:28px auto; padding:20px;}
+.header{display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; gap:12px; flex-wrap:wrap;}
+.brand{display:flex; gap:10px; align-items:center;}
+.logo{background:var(--primary); color:white; width:48px; height:48px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:700; flex-shrink:0;}
+.title h1{margin:0; font-size:20px; font-weight:700;}
+.title p{margin:0; font-size:13px; color:var(--muted);}
+.main-grid{display:grid; grid-template-columns: 1fr 380px; gap:25px; align-items:start;}
+@media (max-width:1024px){ .main-grid{grid-template-columns:1fr;} }
+.card{background:var(--card); padding:25px; border-radius:var(--radius); border:1px solid var(--border); box-shadow:var(--shadow); margin-bottom:25px;}
+.section h2{font-size:16px; font-weight:600; margin-bottom:15px; color:#111827;}
+.row{display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:15px; margin-bottom:15px;}
+/* Clase especifica para forzar alineación correcta en datos del cliente */
+.row-client-data { display:grid; grid-template-columns: 1.3fr 1fr 2fr 1fr; gap:15px; margin-bottom:15px; }
+@media (max-width: 768px) { .row-client-data { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .row-client-data { grid-template-columns: 1fr; } }
+
+label{display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:5px;}
+input,select,textarea{width:100%; padding:10px 12px; border:1px solid #d2dceb; border-radius:8px; font-size:14px; transition:all .2s; background:#fff; font-family:inherit;}
+input:focus,select:focus,textarea:focus{border-color:var(--primary); box-shadow:0 0 0 3px rgba(37,99,235,0.15); outline:none;}
+textarea{min-height:100px; resize:vertical;}
+#invoiceItems{margin-top:15px;}
+.item-row{display:grid; grid-template-columns:60px 2fr 1fr 1fr 1fr 90px; gap:10px; margin-bottom:8px; align-items:center;}
+.item-row input{padding:8px;}
+.item-row button{background:#ef4444; color:white; border:none; border-radius:5px; cursor:pointer; height:36px;}
+.totals-grid{display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:20px; padding-top:15px; border-top:1px dashed #d2dceb;}
+.total-box{background:#eef6ff; padding:15px; border-radius:8px; font-weight:600; text-align:right; font-size:15px; color:var(--primary);}
+.total-box span{font-weight:700; font-size:18px; margin-left:10px;}
+.maint-list-title{display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;}
+.maint-list{max-height:700px; overflow-y:auto; padding-right:5px;}
+.maint-entry{padding:12px; border:1px solid var(--border); border-radius:8px; margin-bottom:10px; cursor:pointer; transition:all .2s; background:#fff; display:flex; justify-content:space-between; align-items:center;}
+.maint-entry:hover{border-color:var(--primary); background:#f9faff;}
+.maint-entry .meta{flex:1; margin-right:8px;}
+.maint-entry h4{margin:0 0 5px 0; font-size:14px; color:#1f2937;}
+.maint-entry p{margin:0; font-size:12px; color:var(--muted); line-height:1.3;}
+.btn{padding:10px 18px; border-radius:8px; font-weight:600; font-size:14px; cursor:pointer; transition:.2s; display:inline-flex; align-items:center; justify-content:center; border:none; height:40px;}
+.btn-primary{background:var(--primary); color:white;}
+.btn-primary:hover{background:var(--accent);}
+.btn-secondary{background:#e5e7eb; color:#374151;}
+.btn-secondary:hover{background:#d1d5db;}
+.btn-ghost{background:transparent; color:var(--primary); border:1px solid var(--primary);}
+.btn-ghost:hover{background:var(--primary); color:white;}
+.btn-group{display:flex; gap:10px; margin-top:20px;}
+.hint{font-size:12px; color:var(--muted); margin-top:4px;}
+.status-msg{margin-top:15px; text-align:center; font-weight:600; font-size:14px;}
+.tag{background:#d1fae5; color:#065f46; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:600;}
+.input-readonly{background-color:#f3f4f6; color:#4b5563;}
+/* AJUSTE VISUAL: width 100% para que respete la grilla, manteniendo estilo destacado */
+#numFactura{display:block; width:100%; border:2px solid var(--primary); background:#eef6ff; color:var(--primary); padding:8px 12px; border-radius:8px; font-weight:700; text-align:center; box-shadow:0 2px 6px rgba(37,99,235,0.08);}
+.small-del{background:#fee2e2;border:1px solid #fca5a5;color:#b91c1c;padding:6px 8px;border-radius:6px;font-weight:700;cursor:pointer; font-size:11px;}
+.small-del:hover{background:#fca5a5;}
+
+/* =========================================
+   ESTILOS DE IMPRESIÓN PROFESIONAL
+   ========================================= */
+@media print {
+    body * { visibility: hidden; }
+    .wrap, aside, header, .btn-group, .status-msg { display: none !important; }
+    #invoice-print-template, #invoice-print-template * { visibility: visible; }
+    #invoice-print-template {
+        position: absolute; left: 0; top: 0; width: 100%; display: block !important;
+        background: white; padding: 40px; color: #000; font-family: 'Helvetica', Arial, sans-serif;
+    }
+    /* Diseño de la factura impresa */
+    .print-header { display: flex; justify-content: space-between; border-bottom: 2px solid #2563eb; padding-bottom: 20px; margin-bottom: 30px; }
+    .print-brand h1 { margin: 0; color: #2563eb; font-size: 28px; text-transform: uppercase; }
+    .print-brand p { margin: 5px 0 0; color: #555; font-size: 14px; }
+    .print-meta { text-align: right; }
+    .print-meta h2 { margin: 0; font-size: 24px; color: #333; }
+    .print-meta p { margin: 5px 0 0; color: #666; }
+    
+    .print-grid-info { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 30px; }
+    .print-box h3 { font-size: 14px; text-transform: uppercase; color: #2563eb; border-bottom: 1px solid #eee; padding-bottom: 5px; margin-bottom: 10px; }
+    .print-box p { margin: 3px 0; font-size: 13px; line-height: 1.4; }
+    .print-box strong { font-weight: 600; color: #333; }
+    
+    /* ESTILO PARA EL NUEVO REPORTE TECNICO IMPRESO */
+    .print-full-width { width: 100%; margin-bottom: 30px; padding: 10px; background: #f9fafb; border: 1px solid #eee; border-radius: 8px; }
+    .print-full-width h3 { font-size: 14px; text-transform: uppercase; color: #2563eb; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-bottom: 10px; margin-top: 0; }
+    .print-full-width p { font-size: 13px; line-height: 1.5; margin-bottom: 8px; color: #444; }
+    .print-full-width strong { color: #000; font-weight: 700; }
+
+    .print-table { width: 100%; border-collapse: collapse; margin-bottom: 30px; font-size: 13px; }
+    .print-table th { background: #f3f4f6; color: #333; font-weight: 700; text-align: left; padding: 10px; border-bottom: 2px solid #ddd; }
+    .print-table td { padding: 10px; border-bottom: 1px solid #eee; color: #444; }
+    .print-table td.num { text-align: right; }
+    
+    .print-totals { display: flex; justify-content: flex-end; margin-bottom: 40px; }
+    .print-totals-box { width: 300px; }
+    .print-row-total { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
+    .print-row-total.final { border-top: 2px solid #333; border-bottom: none; font-weight: bold; font-size: 16px; margin-top: 10px; padding-top: 10px; }
+    
+    .print-footer { text-align: center; margin-top: 50px; padding-top: 20px; border-top: 1px solid #eee; color: #777; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="header">
+<div class="brand">
+<div class="logo">FC</div>
+<div class="title">
+<h1>Facturación</h1>
+<p>Generación de Documento</p>
+</div>
+</div>
+<div class="actions">
+<button class="btn btn-secondary" onclick="location.href='index.html'">← Volver</button>
+</div>
+</header>
+<main class="main-grid">
+<section class="card">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px">
+<h2 id="formTitle">Generar Factura</h2>
+</div>
+
+<div class="section">
+<h2>1. Datos del Cliente y Servicio</h2>
+
+<div class="row-client-data">
+<div>
+<label style="font-weight:bold; color:#2563eb;">Nº Factura / ID Mant.</label>
+<input id="numFactura" placeholder="Generada al guardar" readonly aria-label="Número de factura" />
+</div>
+<div>
+<label>ID Cliente</label>
+<input id="idCliente" readonly tabindex="-1" class="input-readonly" />
+</div>
+<div>
+<label>Nombre del Cliente</label>
+<input id="clienteNombre" readonly tabindex="-1" class="input-readonly" placeholder="Nombre del cliente" />
+</div>
+<div>
+<label>Teléfono</label>
+<input id="clienteTelefono" readonly tabindex="-1" class="input-readonly" />
+</div>
+</div>
+
+<div class="row">
+<div><label>ID Equipo</label><input id="idEquipo" readonly class="input-readonly" tabindex="-1" /></div>
+<div><label>Modelo / Ref.</label><input id="modelo" readonly class="input-readonly" tabindex="-1" /></div>
+<div><label>Marca</label><input id="marca" readonly class="input-readonly" tabindex="-1" /></div>
+<div><label>Serial</label><input id="serial" readonly class="input-readonly" tabindex="-1" /></div>
+</div>
+
+<div class="row">
+<div><label>Técnico</label><input id="tecnico" readonly class="input-readonly" tabindex="-1" /></div>
+<div><label>Fecha de Servicio</label><input type="date" id="fechaServicio" /></div>
+<div><label>Fecha de Creación</label><input type="date" id="fechaCreacionFactura" /></div>
+<div>
+<label>Método de Pago</label>
+<select id="metodoPago">
+<option value="">Seleccione</option>
+<option value="EFECTIVO">Efectivo</option>
+<option value="TRANSFERENCIA">Transferencia</option>
+<option value="TARJETA">Tarjeta</option>
+</select>
+</div>
+</div>
+</div>
+
+<div class="section">
+<h2>Descripción del Mantenimiento</h2>
+<div class="row">
+<div style="grid-column: span 4;">
+<label>Descripción de Ingreso</label>
+<textarea id="descripcionIngreso" readonly class="input-readonly" tabindex="-1" placeholder="Descripción física del equipo al ingresar."></textarea>
+</div>
+</div>
+
+<div class="row">
+<div style="grid-column: span 4;">
+<label>Detalle / Chequeo (Diagnóstico)</label>
+<textarea id="detalleAccionFact" placeholder="Detalle del diagnóstico/chequeo realizado."></textarea>
+</div>
+</div>
+
+<div class="row">
+<div style="grid-column: span 4;">
+<label>Problema Reportado (Resumen del Cliente)</label>
+<input id="problemaFact" placeholder="Resumen del motivo de ingreso del equipo." />
+</div>
+</div>
+</div>
+
+<div class="section">
+<h2>2. Detalle de Ítems / Repuestos</h2>
+<div class="item-row" style="font-weight:600; color:#374151">
+<div>Cant.</div><div>Descripción</div><div>Valor Unitario</div><div>IVA (0% - 19%)</div><div>Subtotal</div><div>Acción</div>
+</div>
+<div id="invoiceItems"></div>
+<button class="btn btn-secondary" id="btnAddItem" style="margin-top:10px">+ Agregar Ítem</button>
+</div>
+
+<div class="section">
+<h2>3. Resumen y Total</h2>
+<div class="totals-grid">
+<div class="total-box">SUBTOTAL: <span id="totalSub">0.00</span></div>
+<div class="total-box">TOTAL IVA: <span id="totalIVA">0.00</span></div>
+<div style="grid-column: span 2;" class="total-box btn-primary">TOTAL FACTURA: <span id="totalFinal">0.00</span></div>
+</div>
+
+<div style="margin-top:20px">
+<label>Notas Adicionales</label>
+<textarea id="notas" placeholder="Notas sobre el servicio o condiciones de pago..."></textarea>
+</div>
+
+<div class="btn-group">
+<button class="btn btn-ghost" id="btnSaveDraft">Guardar Borrador (Local)</button>
+<button class="btn btn-secondary" id="btnPrint" style="background:#3b82f6; color:white;">🖨️ Imprimir Factura</button>
+<button class="btn btn-primary" id="btnSubmit">EMITIR FACTURA Y CERRAR MANTENIMIENTO</button>
+</div>
+
+<p class="status-msg" id="statusMessage">Iniciado...</p>
+</div>
+
+</section>
+
+<aside>
+<div class="card">
+<div class="maint-list-title">
+<h2>Mantenimientos Pendientes</h2>
+<span class="tag" id="maintCount">0 registros</span>
+</div>
+
+<p class="hint" style="margin-top:-10px">Clic en un registro para crear la factura. Usa Eliminar para quitar solo ese pendiente.</p>
+
+<div class="btn-group" style="margin-top:0">
+<button class="btn btn-secondary" id="btnLoadLocal">Cargar de Local</button>
+<button class="btn btn-ghost" id="btnLoadServer">Cargar de Servidor</button>
+</div>
+
+<div class="maint-list" id="maintList">
+<div style="text-align:center;color:var(--muted);padding:20px">Aún no hay mantenimientos cargados o pendientes. Usa "Cargar de Servidor".</div>
+</div>
+</div>
+
+<div class="card" style="padding-top:15px">
+<h2 style="margin-bottom:10px">Borradores Guardados</h2>
+<div id="draftInvoicesList"><div style="text-align:center;color:var(--muted);padding:10px">No hay borradores locales.</div></div>
+</div>
+</aside>
+
+</main>
+</div>
+
+<div id="invoice-print-template" style="display:none;">
+    <div class="print-header">
+        <div class="print-brand">
+            <h1>Mesa de Servicio TIC</h1>
+            <p>Servicios Profesionales de Tecnología</p>
+            <p>Nit/ID: 900.XXX.XXX</p> </div>
+        <div class="print-meta">
+            <h2 id="p_facturaId">FAC-0000</h2>
+            <p>Fecha Emisión: <span id="p_fecha"></span></p>
+            <p>Estado: <strong>Original</strong></p>
+        </div>
+    </div>
+
+    <div class="print-grid-info">
+        <div class="print-box">
+            <h3>Datos del Cliente</h3>
+            <p><strong>Nombre:</strong> <span id="p_cliente"></span></p>
+            <p><strong>ID:</strong> <span id="p_clienteId"></span></p>
+            <p><strong>Teléfono:</strong> <span id="p_telefono"></span></p>
+            <p><strong>Método Pago:</strong> <span id="p_pago"></span></p>
+        </div>
+        <div class="print-box">
+            <h3>Datos del Equipo/Servicio</h3>
+            <p><strong>Equipo:</strong> <span id="p_equipo"></span></p>
+            <p><strong>Marca/Ref:</strong> <span id="p_modelo"></span></p>
+            <p><strong>Serial:</strong> <span id="p_serial"></span></p>
+            <p><strong>Técnico:</strong> <span id="p_tecnico"></span></p>
+        </div>
+    </div>
+
+    <div class="print-full-width">
+        <h3>Reporte Técnico / Descripción del Mantenimiento</h3>
+        <p><strong>Descripción de Ingreso:</strong> <span id="p_descIngreso"></span></p>
+        <p><strong>Diagnóstico / Detalle:</strong> <span id="p_diagnostico"></span></p>
+        <p><strong>Problema Reportado:</strong> <span id="p_problema"></span></p>
+    </div>
+    <table class="print-table">
+        <thead>
+            <tr>
+                <th style="width:10%">Cant.</th>
+                <th style="width:50%">Descripción</th>
+                <th style="width:15%" class="num">Unitario</th>
+                <th style="width:10%" class="num">IVA</th>
+                <th style="width:15%" class="num">Total</th>
+            </tr>
+        </thead>
+        <tbody id="p_itemsBody">
+            </tbody>
+    </table>
+
+    <div class="print-totals">
+        <div class="print-totals-box">
+            <div class="print-row-total">
+                <span>Subtotal:</span>
+                <span id="p_subtotal">0.00</span>
+            </div>
+            <div class="print-row-total">
+                <span>Total IVA:</span>
+                <span id="p_iva">0.00</span>
+            </div>
+            <div class="print-row-total final">
+                <span>TOTAL A PAGAR:</span>
+                <span id="p_total">0.00</span>
+            </div>
+        </div>
+    </div>
+    
+    <div style="margin-top:20px; border:1px solid #eee; padding:10px; border-radius:8px;">
+        <p style="font-weight:bold; font-size:12px; margin-bottom:5px;">Observaciones / Notas:</p>
+        <p id="p_notas" style="font-size:12px; color:#555; min-height:20px;"></p>
+    </div>
+
+    <div class="print-footer">
+        <p>Gracias por su confianza. Garantía de servicio según condiciones estipuladas.</p>
+        <p>Mesa de Servicio TIC - Dirección del Local - Ciudad, País</p>
+    </div>
+</div>
+
+<script>
+// --------- CONFIG ---------
+// URL para guardar la factura y obtener el nuevo número (No modificada)
+const API_FACT_URL = 'https://script.google.com/macros/s/AKfycbyIwUUByHEwosFvSlsKhsLZNuP23cagCr173-ztr2wkIqvxJM4mnlbMIFkNI8NhcceONA/exec';
+
+// URL para cargar la lista de mantenimientos (la que me has proporcionado)
+const MAINT_SERVER_URL = 'https://script.google.com/macros/s/AKfycbwif0CDBH_AAGMBe68rS7r0UZCPljMmcrTwrnHrtmu2kXWHC4kYfX-Rm9DEJgoZ3MH5/exec';
+
+const DB_KEY = 'tic_mantenimiento_db';
+const INVOICES_KEY = 'tic_facturas_borrador';
+
+// --------- CATALOGO (Código original) ---------
+const CATALOGO = [
+  // Servicios principales
+  { keys: ['predictivo','predictivo hardware','mantenimiento predictivo'], price: 20000 },
+  { keys: ['preventivo_hw', 'preventivo hardware','preventivo harware','mantenimiento preventivo hardware'], price: 65000 },
+  { keys: ['preventivo_sw', 'preventivo software','preventivo de software','mantenimiento preventivo software'], price: 0 }, // Se desglosa
+  { keys: ['correctivo_sw', 'correctivo software', 'software correctivo','software_correctivo','software correctivo servicio','software correctivo todo'], price: 80000 },
+  { keys: ['correctivo_hw', 'correctivo hardware', 'correctivo', 'mantenimiento correctivo hardware'], price: 30000 }, // Mano de obra, sin costo de pieza
+  { keys: ['capacitacion','capacitaciones','uso basico pc','excel basico','manejo correo','agenda','accesos seguridad'], price: 27000 },
+
+  // Detalles de servicios Preventivo/Otros
+  { keys: ['inspeccion visual placas','inspección visual placas','inspeccion placas'], price: 0 },
+  { keys: ['cambio pasta termica','pasta termica'], price: 0 },
+  { keys: ['actualizacion bios','actualización bios'], price: 0 },
+  { keys: ['verificacion respaldos','verificación respaldos'], price: 0 },
+  { keys: ['chequeo baterias','chequeo baterias ups'], price: 0 },
+  
+  // Servicios de software detallados
+  { keys: ['actualizacion de office','actualizacion office','actualización de office','office'], price: 30000 },
+  { keys: ['instalacion programas','instalación programas','instalar programa'], price: 15000 },
+  { keys: ['activacion licencias','activación licencias','licencias'], price: 30000 },
+  { keys: ['utilidades y parches','utilidades','parches'], price: 20000 },
+  { keys: ['limpieza temporales','limpieza de temporales'], price: 15000 },
+
+  // Artículos y otros (manteniendo los que ya tenías)
+  { keys: ['teclado'], price: 30000 },
+  { keys: ['mouse'], price: 20000 },
+  { keys: ['memoria usb 16','16 gb usb','16gb usb','memoria usb 16gb','usb 16gb'], price: 20000 },
+  { keys: ['memoria usb 32','32 gb usb','32gb usb','memoria usb 32gb','usb 32gb'], price: 25000 },
+  { keys: ['memoria ram 8gb','ram 8gb','8gb ram'], price: 72931 },
+  { keys: ['ssd 500gb','500gb ssd','disco duro ssd 500gb','disco duro 500gb'], price: 89000 },
+  { keys: ['ssd 1tb','1tb ssd','disco duro ssd 1tb','disco duro 1tb'], price: 16900 }
+];
+
+// Normalización + utilidades
+function normalizeText(t){
+  if(!t) return '';
+  return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\s\-]/g,' ').replace(/\s+/g,' ').trim();
+}
+function tokens(t){ return normalizeText(t).split(' ').filter(Boolean); }
+
+// Price lookup
+function priceLookup(desc){
+  if(!desc) return null;
+  const s = normalizeText(desc);
+  const entries = [];
+  for(const e of CATALOGO){
+    for(const k of e.keys) entries.push({ key: normalizeText(k), price: e.price });
+  }
+  entries.sort((a,b)=> b.key.length - a.key.length);
+  for(const e of entries){
+    if(e.key === '') continue;
+    if(s === e.key) return e.price;
+    if(s.includes(e.key)) return e.price;
+  }
+  const sTokens = tokens(s);
+  for(const e of entries){
+    const kTokens = tokens(e.key);
+    for(const kt of kTokens){
+      if(sTokens.includes(kt)) return e.price;
+    }
+  }
+  const numbers = s.match(/(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{2})?|\d+)/g);
+  if(numbers && numbers.length){
+    let n = numbers[0].replace(/\./g,'').replace(/,/g,'');
+    const v = parseFloat(n);
+    if(!isNaN(v) && v>0) return v;
+  }
+  return null;
+}
+
+// --------- REFS ---------
+const refs = {
+  numFactura: document.getElementById('numFactura'),
+  fechaServicio: document.getElementById('fechaServicio'),
+  fechaCreacionFactura: document.getElementById('fechaCreacionFactura'),
+  tecnico: document.getElementById('tecnico'),
+  idCliente: document.getElementById('idCliente'),
+  clienteNombre: document.getElementById('clienteNombre'), // AGREGADO EN REFS
+  clienteTelefono: document.getElementById('clienteTelefono'),
+  idEquipo: document.getElementById('idEquipo'),
+  modelo: document.getElementById('modelo'),
+  marca: document.getElementById('marca'),
+  serial: document.getElementById('serial'),
+  metodoPago: document.getElementById('metodoPago'),
+  descripcionIngreso: document.getElementById('descripcionIngreso'),
+  detalleAccionFact: document.getElementById('detalleAccionFact'),
+  problemaFact: document.getElementById('problemaFact'),
+  notas: document.getElementById('notas'),
+  invoiceItems: document.getElementById('invoiceItems'),
+  btnAddItem: document.getElementById('btnAddItem'),
+  totalSub: document.getElementById('totalSub'),
+  totalIVA: document.getElementById('totalIVA'),
+  totalFinal: document.getElementById('totalFinal'),
+  maintList: document.getElementById('maintList'),
+  maintCount: document.getElementById('maintCount'),
+  btnLoadServer: document.getElementById('btnLoadServer'),
+  btnLoadLocal: document.getElementById('btnLoadLocal'),
+  btnSaveDraft: document.getElementById('btnSaveDraft'),
+  btnSubmit: document.getElementById('btnSubmit'),
+  btnPrint: document.getElementById('btnPrint'), // NUEVA REFERENCIA
+  statusMessage: document.getElementById('statusMessage'),
+  draftInvoicesList: document.getElementById('draftInvoicesList')
+};
+
+// --------- STORAGE HELPERS ---------
+function loadDB(){ try { return JSON.parse(localStorage.getItem(DB_KEY)) || {mantenimientos:[]} } catch(e){ return {mantenimientos:[]} } }
+function saveDB(db){ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+function loadInvoices(){ try { return JSON.parse(localStorage.getItem(INVOICES_KEY)) || [] } catch(e){ return [] } }
+function saveInvoices(arr){ localStorage.setItem(INVOICES_KEY, JSON.stringify(arr)); }
+
+// --------- UTILS / CÁLCULOS ---------
+async function fetchText(url){ const res = await fetch(url, {cache:'no-store'}); return await res.text(); }
+async function fetchJson(url){ const txt = await fetchText(url); try { return JSON.parse(txt); } catch(e) { console.error('No JSON:', txt); throw new Error('Respuesta no JSON'); } }
+function formatCurrency(n){ return Number(n||0).toFixed(2); }
+function setStatus(msg, isErr=false){ refs.statusMessage.textContent = msg; refs.statusMessage.style.color = isErr ? '#ef4444' : '#059669'; }
+
+function calculateTotal(){
+  let subtotal = 0, totalIVA = 0;
+  const items = refs.invoiceItems.querySelectorAll('div.item-row');
+  items.forEach(item=>{
+    const qty = parseFloat(item.querySelector('input[data-qty]').value) || 0;
+    const unitValue = parseFloat(item.querySelector('input[data-unit]').value) || 0;
+    const ivaRate = parseFloat(item.querySelector('select[data-iva]').value) || 0;
+    const sub = qty * unitValue;
+    const ivaAmt = sub * (ivaRate/100);
+    item.querySelector('input[data-sub]').value = formatCurrency(sub + ivaAmt);
+    subtotal += sub;
+    totalIVA += ivaAmt;
+  });
+  const totalFinal = subtotal + totalIVA;
+  refs.totalSub.textContent = formatCurrency(subtotal);
+  refs.totalIVA.textContent = formatCurrency(totalIVA);
+  refs.totalFinal.textContent = formatCurrency(totalFinal);
+}
+
+// Crear fila de ítem con autocarga de precio
+function createItemRow(desc = '', qty = 1, unitValue = 0, ivaRate = 19){
+  const row = document.createElement('div');
+  row.className = 'item-row';
+  let resolvedUnit = parseFloat(unitValue) || 0;
+  if((!resolvedUnit || resolvedUnit === 0) && desc){
+    const found = priceLookup(desc);
+    if(found !== null) resolvedUnit = found;
+  }
+  const initialSubTotal = qty * (resolvedUnit || 0) * (1 + (ivaRate/100));
+  row.innerHTML = `
+    <div><input type="number" data-qty value="${qty}" min="0.01" step="any" placeholder="Cant." /></div>
+    <div><input type="text" data-desc value="${escapeHtml(desc)}" placeholder="Descripción del servicio/repuesto" /></div>
+    <div><input type="number" data-unit value="${formatCurrency(resolvedUnit)}" min="0" step="any" placeholder="Valor Unit." /></div>
+    <div>
+      <select data-iva>
+        <option value="19"${ivaRate===19? ' selected':''}>19%</option>
+        <option value="0"${ivaRate===0? ' selected':''}>0%</option>
+      </select>
+    </div>
+    <div><input type="text" data-sub readonly class="input-readonly" value="${formatCurrency(initialSubTotal)}" /></div>
+    <div><button data-remove-item>X</button></div>
+  `;
+  row.querySelectorAll('input[data-qty], input[data-unit], select[data-iva]').forEach(i=>i.addEventListener('change', calculateTotal));
+  const descInput = row.querySelector('input[data-desc]');
+  const unitInput = row.querySelector('input[data-unit]');
+  let descTimeout = null;
+  descInput.addEventListener('input', ()=> {
+    clearTimeout(descTimeout);
+    descTimeout = setTimeout(()=> {
+      const descVal = descInput.value;
+      const found = priceLookup(descVal);
+      if(found !== null){
+        unitInput.value = formatCurrency(found);
+        calculateTotal();
+        setStatus('Valor unitario autocompletado desde catálogo.', false);
+      }
+    }, 250);
+  });
+  row.querySelector('[data-remove-item]').addEventListener('click', ()=>{
+    if(refs.invoiceItems.querySelectorAll('.item-row').length > 1){
+      refs.invoiceItems.removeChild(row);
+      calculateTotal();
+    } else {
+      setStatus('Debe haber al menos un ítem de factura.', true);
+    }
+  });
+  return row;
+}
+function addItem(desc='', qty=1, unitValue=0, ivaRate=19){
+  refs.invoiceItems.appendChild(createItemRow(desc, qty, unitValue, ivaRate));
+  calculateTotal();
+}
+function escapeHtml(str){ if(!str) return ''; return String(str).replace(/[&<>"']/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#039;"})[m]; }); }
+
+// --------- Mejor extractRecordId (prioriza factura / id mant) ---------
+// Intenta detectar campos de número de factura o ID mantenimiento en múltiples variantes
+function extractRecordId(r){
+  if(!r) return null;
+  // keys that likely contain a maintenance id or invoice number (try these first)
+  const preferKeys = [
+    'Nº FACTURA','N° FACTURA','NUM FACTURA','NUMERO FACTURA','Nº FACTURA / ID MANTENIMIENTO',
+    'Nº FACTURA / ID Mantenimiento','Nº FACTURA / ID MANT','Nº FACTURA / ID MANT','Nº FACTURA / ID_MANTENIMIENTO',
+    'Nº FACTURA/ID MANTENIMIENTO','FACTURA','ID FACTURA',
+    'ID MANTENIMIENTO','ID_MANTENIMIENTO','ID MANT','ID_MANT','ID_MANTEN','ID_MANTEN.','ID_MANT.','ID_MANTEN.',
+    'MANTENIMIENTO ID','MANT_ID','REFERENCIA ID','REFERENCIA','ID'
+  ];
+  // normalize keys for comparison
+  const norm = k => String(k||'').toLowerCase().replace(/\s+/g,' ').trim();
+  for(const k of preferKeys){
+    // check case-insensitive property names
+    for(const key of Object.keys(r)){
+      if(norm(key) === norm(k) && r[key] != null){
+        const v = String(r[key]).trim();
+        if(v !== '') return v;
+      }
+    }
+  }
+  // fallback: look for any field name that *looks like* a maintenance id: contains 'mant' or 'fact' or 'factura' or 'id'
+  for(const key of Object.keys(r)){
+    if(/mant|fact|factura|id/i.test(key) && r[key] != null){
+      const v = String(r[key]).trim();
+      if(v !== '') return v;
+    }
+  }
+  // final fallback: r.id or r.ID
+  if(r.id) return String(r.id).trim();
+  if(r.ID) return String(r.ID).trim();
+  return null;
+}
+
+// Carga mantenimientos locales (pendientes)
+function loadLocalMaintenances(){
+  const db = loadDB();
+  // 🔥 CORRECCIÓN: Filtrar por idRecord si existe Y no está facturado. Esto soluciona que no se muestren los registros.
+  // Un registro se considera pendiente si existe (tiene idRecord o id) Y su campo 'factura' está vacío o nulo.
+  const pendientes = (db.mantenimientos||[]).filter(m=>{
+    const id = m.idRecord || m.id;
+    const facturaVal = String(m.factura || '').trim();
+    return !!id && facturaVal === '';
+  });
+  
+  refs.maintCount.textContent = `${pendientes.length} registros`;
+  refs.maintList.innerHTML = pendientes.slice(0,300).map(m=>`
+    <div class="maint-entry" onclick="selectMaintenance('${escapeHtml(String(m.idRecord || m.id || ''))}')">
+      <div class="meta">
+        <h4>${m.fecha? escapeHtml(String(m.fecha).slice(0,10)): ''} — ${escapeHtml(m.referencia || m.equipoId || '-')}</h4>
+        <p>Cliente: ${escapeHtml(m.clienteNombre || 'N/A')}. Problema: ${escapeHtml((m.problema? (m.problema.slice(0,70)+'...') : 'N/A'))}</p>
+        <p style="font-size:11px;margin-top:5px;font-weight:600">ID MANT: ${escapeHtml(String(m.mantenimientoId || m.idRecord || m.id || ''))}</p>
+      </div>
+      <div style="flex-shrink:0">
+        <button class="small-del" onclick="deleteMaintenance('${escapeHtml(String(m.idRecord || m.id || ''))}', event)">Eliminar</button>
+      </div>
+    </div>
+  `).join('') || `<div style="text-align:center;color:var(--muted);padding:12px">No hay mantenimientos locales.</div>`;
+  renderInvoices();
+}
+
+// Seleccionar mantenimiento local -> cargar en formulario
+window.selectMaintenance = function(idRecord){
+  const db = loadDB();
+  // find by idRecord or id
+  const maint = (db.mantenimientos||[]).find(x=> String(x.idRecord || x.id) === String(idRecord));
+  if(!maint) return setStatus('Error: Mantenimiento no encontrado', true);
+
+  // Si el registro trae factura explícita (campo factura), usarla - eso significa que ya tiene número oficial
+  if (maint.factura && String(maint.factura).trim() !== '') {
+    refs.numFactura.value = String(maint.factura).trim();
+  } else {
+    // 🔥 CORRECCIÓN 2: Lógica más robusta para el número temporal
+    let mantIdVal = String(maint.mantenimientoId || maint.idRecord || maint.id || '').trim();
+    
+    if (mantIdVal) {
+      // si ya tiene prefijo FAC- o M- lo dejamos; si no, le ponemos M- (a menos que ya empiece por un prefijo conocido)
+      if (!/^(FAC|M)-/i.test(mantIdVal)) mantIdVal = 'M-' + mantIdVal;
+      refs.numFactura.value = mantIdVal;
+    } else {
+      // Fallback si no hay ID de ningún tipo (debería ser raro)
+      refs.numFactura.value = 'PENDIENTE-' + (maint.idRecord || maint.id || 'SIN-ID');
+    }
+  }
+
+  refs.fechaServicio.value = maint.fecha ? (maint.fecha.slice ? maint.fecha.slice(0,10) : maint.fecha) : '';
+  refs.tecnico.value = maint.tecnicoNombre || '';
+  refs.idCliente.value = maint.clienteId || '';
+  refs.clienteNombre.value = maint.clienteNombre || ''; // CARGAR NOMBRE AUTOMÁTICO
+  refs.clienteTelefono.value = maint.clienteTelefono || '';
+  refs.idEquipo.value = maint.equipoId || '';
+  refs.modelo.value = maint.referencia || '';
+  refs.marca.value = maint.marca || '';
+  refs.serial.value = maint.serial || '';
+  refs.descripcionIngreso.value = maint.descripcion || '';
+  refs.problemaFact.value = maint.problema || '';
+  refs.detalleAccionFact.value = maint.detalleAccion || '';
+
+  // ============================================================
+  // LOGICA SOLICITADA: Agregar Tipo de Mantenimiento + Repuestos
+  // ============================================================
+  refs.invoiceItems.innerHTML = ''; // Limpiar ítems previos
+
+  // 1. Agregar el TIPO DE MANTENIMIENTO (Servicio Principal)
+  const tipoServicio = maint.tipoMantenimiento || 'Servicio Técnico General';
+  // Buscar precio en el catálogo (ej: Preventivo Hardware -> 65000)
+  const precioServicio = priceLookup(tipoServicio) || 0;
+  // Insertar fila
+  addItem(tipoServicio, 1, precioServicio, 19);
+
+  // 2. Agregar REPUESTOS / ACCIONES (Si existen)
+  if (maint.acciones && String(maint.acciones).trim()) {
+      const repuestos = String(maint.acciones).split(/\r?\n|,/g).map(s => s.trim()).filter(Boolean);
+      repuestos.forEach(repuesto => {
+          // Buscar precio del repuesto
+          const precioRepuesto = priceLookup(repuesto) || 0;
+          addItem(repuesto, 1, precioRepuesto, 19);
+      });
+  }
+  // ============================================================
+  
+  calculateTotal();
+  window.scrollTo({top:0, behavior:'smooth'});
+  setStatus(`Mantenimiento ${maint.mantenimientoId || maint.idRecord || maint.id} cargado en borrador de factura.`, false);
+};
+
+// Borrar un mantenimiento pendiente individual (botón)
+window.deleteMaintenance = function(idRecord, evt){
+  if(evt && typeof evt.stopPropagation === 'function') evt.stopPropagation();
+  if(!idRecord) return;
+  const db = loadDB();
+  // Buscar por idRecord de forma prioritaria
+  const idx = (db.mantenimientos||[]).findIndex(m=> String(m.idRecord || m.id) === String(idRecord));
+  if(idx === -1) {
+    setStatus('Mantenimiento no encontrado para eliminar', true);
+    return;
+  }
+  db.mantenimientos.splice(idx,1);
+  saveDB(db);
+  loadLocalMaintenances();
+  setStatus(`Mantenimiento ${idRecord} eliminado.`, false);
+};
+
+// --------- Borradores, envío y resto ---------
+function getInvoiceData(isDraft=false){
+  const items = Array.from(refs.invoiceItems.querySelectorAll('.item-row')).map(item=>{
+    const qty = parseFloat(item.querySelector('input[data-qty]').value) || 0;
+    const desc = item.querySelector('input[data-desc]').value;
+    const unitValue = parseFloat(item.querySelector('input[data-unit]').value) || 0;
+    const ivaRate = parseFloat(item.querySelector('select[data-iva]').value) || 0;
+    const subtotal = qty * unitValue;
+    return { qty, desc, unitValue, ivaRate, subtotal };
+  });
+  calculateTotal();
+  const subtotal = parseFloat(refs.totalSub.textContent);
+  const totalIVA = parseFloat(refs.totalIVA.textContent);
+  const totalFinal = parseFloat(refs.totalFinal.textContent);
+
+  // Mantener el id del mantenimiento tal y como se muestra en numFactura
+  const idVal = refs.numFactura.value || '';
+  const mantenimientoId = idVal || null;
+
+  const data = {
+    id: idVal,
+    mantenimientoId,
+    fechaCreacionFactura: refs.fechaCreacionFactura.value,
+    fechaServicio: refs.fechaServicio.value,
+    tecnico: refs.tecnico.value,
+    idCliente: refs.idCliente.value,
+    clienteNombre: refs.clienteNombre.value, // GUARDAR NOMBRE EN DATA
+    clienteTelefono: refs.clienteTelefono.value,
+    idEquipo: refs.idEquipo.value,
+    modelo: refs.modelo.value,
+    marca: refs.marca.value,
+    serial: refs.serial.value,
+    metodoPago: refs.metodoPago.value,
+    descripcionIngreso: refs.descripcionIngreso.value,
+    detalleAccionFact: refs.detalleAccionFact.value,
+    problemaFact: refs.problemaFact.value,
+    items,
+    subtotal,
+    totalIVA,
+    totalFinal,
+    notas: refs.notas.value,
+    creacion: new Date().toISOString(),
+    isDraft
+  };
+
+  if(!data.metodoPago || items.length===0 || data.totalFinal<=0) throw new Error('Debe completar método de pago, ítems y total > 0.');
+  return data;
+}
+
+function renderInvoices(){
+  const invoices = loadInvoices();
+  const list = refs.draftInvoicesList;
+  if(!list) return;
+  // AJUSTE: Agregado el botón de eliminar borrador
+  list.innerHTML = invoices.map(inv=>`
+    <div class="maint-entry" onclick="loadDraft('${escapeHtml(inv.id)}')" style="background:#fffff0;border-color:#fefcbf;margin-bottom:5px">
+      <div class="meta">
+        <h4>${escapeHtml(inv.id || 'BORRADOR')} — ${escapeHtml(inv.clienteNombre || inv.idCliente || 'Sin Cliente')}</h4>
+        <p style="margin-bottom:0">Total: ${formatCurrency(inv.totalFinal)}</p>
+        <p style="font-size:11px;margin-top:5px;color:var(--muted)">Creado: ${new Date(inv.creacion).toLocaleDateString()}</p>
+      </div>
+      <div style="flex-shrink:0">
+         <button class="small-del" onclick="deleteDraft('${escapeHtml(inv.id)}', event)">X</button>
+      </div>
+    </div>
+  `).join('') || `<div style="text-align:center;color:var(--muted);padding:10px">No hay borradores locales.</div>`;
+}
+
+// NUEVA FUNCION: Eliminar borrador
+window.deleteDraft = function(id, evt){
+  if(evt && typeof evt.stopPropagation === 'function') evt.stopPropagation();
+  if(!confirm('¿Estás seguro de eliminar este borrador?')) return;
+  let invoices = loadInvoices();
+  invoices = invoices.filter(i => i.id !== id);
+  saveInvoices(invoices);
+  renderInvoices();
+  setStatus(`Borrador ${id} eliminado correctamente.`, false);
+};
+
+function loadDraft(id){
+  const inv = loadInvoices().find(i=>i.id===id);
+  if(!inv) return setStatus('Error al cargar borrador', true);
+  refs.numFactura.value = inv.id;
+  refs.fechaCreacionFactura.value = inv.fechaCreacionFactura;
+  refs.fechaServicio.value = inv.fechaServicio;
+  refs.tecnico.value = inv.tecnico;
+  refs.idCliente.value = inv.idCliente;
+  refs.clienteNombre.value = inv.clienteNombre || ''; // CARGAR NOMBRE DESDE BORRADOR
+  refs.clienteTelefono.value = inv.clienteTelefono;
+  refs.idEquipo.value = inv.idEquipo;
+  refs.modelo.value = inv.modelo;
+  refs.marca.value = inv.marca;
+  refs.serial.value = inv.serial;
+  refs.metodoPago.value = inv.metodoPago;
+  refs.descripcionIngreso.value = inv.descripcionIngreso || '';
+  refs.detalleAccionFact.value = inv.detalleAccionFact || '';
+  refs.problemaFact.value = inv.problemaFact || '';
+  refs.notas.value = inv.notas || '';
+  refs.invoiceItems.innerHTML = '';
+  (inv.items||[]).forEach(item=> refs.invoiceItems.appendChild(createItemRow(item.desc, item.qty, item.unitValue, item.ivaRate)));
+  calculateTotal();
+  window.scrollTo({top:0, behavior:'smooth'});
+  setStatus(`Borrador ${inv.id} cargado.`, false);
+}
+
+// --------- NÚMERO Y ENVÍO ---------
+async function getNewInvoiceNumber(){
+  try{
+    const response = await fetchJson(API_FACT_URL + '?sheet=facturas&action=getLastNumber');
+    if(response && response.lastNumber){
+      const parts = response.lastNumber.split('-');
+      if(parts.length===2 && parts[0]==='FAC'){
+        const num = parseInt(parts[1]);
+        if(!isNaN(num)) return `FAC-${(num+1).toString().padStart(4,'0')}`;
+      }
+    }
+    return 'FAC-0001';
+  } catch(e){
+    setStatus('Error al obtener N° de factura, usando borrador temporal: FAC-XXXX', true);
+    return 'FAC-XXXX';
+  }
+}
+
+async function submitInvoice(inv){
+  setStatus('Emitiendo factura y actualizando mantenimiento...', false);
+  try{
+    if(!inv.idEquipo || inv.idEquipo.trim()==='' || inv.metodoPago===undefined) throw new Error('Debe seleccionar un mantenimiento válido y método de pago.');
+    const newInvoiceId = await getNewInvoiceNumber();
+    if(newInvoiceId === 'FAC-XXXX') throw new Error('No se pudo obtener el número de factura. Intente de nuevo.');
+    inv.id = newInvoiceId;
+    const formData = new FormData();
+    formData.append('action','saveFactura');
+    formData.append('idFactura', newInvoiceId);
+    formData.append('mantenimientoId', inv.mantenimientoId || '');
+    formData.append('payload', JSON.stringify(inv));
+    const response = await fetch(API_FACT_URL, { method:'POST', body: formData });
+    const txt = await response.text();
+    let json=null; try{ json=JSON.parse(txt);}catch(e){}
+    if(json && json.ok){
+      setStatus(`Factura ${newInvoiceId} emitida y Mantenimiento actualizado.`, false);
+      const arr = loadInvoices().filter(i=> i.mantenimientoId !== inv.mantenimientoId);
+      saveInvoices(arr);
+      const db = loadDB();
+      // Usar idRecord o id para buscar el mantenimiento local
+      const idToFind = inv.mantenimientoId;
+      const idx = (db.mantenimientos||[]).findIndex(m=> String(m.mantenimientoId || m.idRecord || m.id) === String(idToFind));
+      // 🔥 IMPORTANTE: Al emitir, marcar la factura del mantenimiento como el ID oficial para que no siga apareciendo en Pendientes.
+      if(idx !== -1){ db.mantenimientos[idx].factura = newInvoiceId; saveDB(db); }
+      clearForm();
+      loadLocalMaintenances();
+    } else {
+      setStatus('Error al guardar en servidor: ' + (json ? (json.error || JSON.stringify(json)) : txt), true);
+    }
+  } catch(e){ setStatus('Error fatal al emitir: ' + e.message, true); }
+}
+
+// --------- IMPORT SERVER (MEJORAS EN EXTRACCIÓN DE ID Y ROBUSTEZ) ---------
+async function fetchMaintenancesFromServer(){ 
+    const url = MAINT_SERVER_URL + '?sheet=mantenimientos';
+    return await fetchJson(url); 
+}
+
+async function populateMaintListFromServer(limit=50){
+  setStatus('Cargando mantenimientos desde servidor...', false);
+  try{
+    let list = await fetchMaintenancesFromServer();
+    
+    // 🔥 CORRECCIÓN CRÍTICA: Hace el código más robusto contra respuestas no-array o vacías del App Script.
+    if(!Array.isArray(list)) {
+      console.error('La respuesta del servidor no es un array válido. Respuesta recibida:', list);
+      setStatus('ERROR: El App Script no devolvió una lista válida. Verifique su script.', true);
+      list = []; 
+    }
+    
+    if(list.length === 0){
+        setStatus('El servidor devolvió una lista vacía.', false);
+        refs.maintList.innerHTML = `<div style="text-align:center;color:var(--muted);padding:12px">No hay mantenimientos pendientes en el servidor.</div>`;
+        // Intentar al menos cargar los locales (si los hay)
+        loadLocalMaintenances(); 
+        return;
+    }
+
+    // Mapear y extraer IDs robustamente
+    const mapped = list.map(r=>{
+      // Intenta obtener un ID único del registro para usarlo como idRecord
+      const idFromRecord = extractRecordId(r) || ('srv-'+Math.random().toString(36).slice(2,9));
+      
+      let mantenimientoId = (r['Nº FACTURA'] || r['N° FACTURA'] || '').toString().trim();
+      
+      if (!mantenimientoId) {
+          const invoiceCandidates = ['Nº FACTURA / ID MANTENIMIENTO','FACTURA','ID FACTURA','ID MANTENIMIENTO'];
+          for(const k of Object.keys(r)){
+            const kn = String(k||'').toLowerCase();
+            if(invoiceCandidates.some(ic=> kn.includes(String(ic).toLowerCase())) && r[k]){
+              mantenimientoId = String(r[k]).trim();
+              break;
+            }
+          }
+      }
+      
+      if(!mantenimientoId && (r['ID MANTENIMIENTO']||r['ID']) ) mantenimientoId = String(r['ID MANTENIMIENTO']||r['ID']).trim();
+
+      if(!mantenimientoId) mantenimientoId = idFromRecord;
+      
+      return {
+        idRecord: String(idFromRecord),
+        mantenimientoId: String(mantenimientoId),
+        fecha: (r['FECHA SERVICIO'] || r.fecha || '').toString(),
+        clienteNombre: (r['CLIENTE'] || r.cliente || '').toString(),
+        clienteId: (r['ID CLIENTE'] || r.clienteId || '').toString(),
+        clienteTelefono: (r['TELÉFONO CLIENTE'] || r.telefono || '').toString(),
+        equipoId: (r['ID EQUIPO'] || r.equipoId || '').toString(),
+        marca: (r['MARCA'] || r.marca || '').toString(),
+        referencia: (r['MODELO / REF.'] || r.referencia || r.modelo || '').toString(),
+        serial: (r['SERIAL'] || r.serial || '').toString(),
+        tipo: (r['TIPO EQUIPO'] || r.tipo || '').toString(),
+        ubicacion: (r['UBICACIÓN / SEDE'] || r.ubicacion || '').toString(),
+        descripcion: (r['DESCRIPCIÓN INGRESO'] || r.descripcion || '').toString(),
+        problema: (r['PROBLEMA REPORTADO'] || r.problema || '').toString(),
+        tipoMantenimiento: (r['TIPO MANTENIMIENTO'] || r.tipoMantenimiento || r.tipo || '').toString(),
+        detalleAccion: (r['DETALLE/CHEQUEO (Resumen)'] || r.detalle || r.subOpciones || '').toString(),
+        acciones: (r['REPUESTOS / ACCIONES'] || r.acciones || '').toString(),
+        tecnicoNombre: (r['TÉCNICO'] || r.tecnico || r.tecnicoNombre || '').toString(),
+        costo: r['COSTO'] || r.costo || r.valor || 0,
+        // Almacenar el campo 'factura' tal como viene del servidor para el chequeo de "pendiente" en loadLocalMaintenances
+        factura: (r['FACTURA'] || r.factura || '').toString().trim() 
+      };
+    });
+
+    // Guardar los registros cargados del servidor en el almacenamiento local (DB)
+    const db = loadDB(); db.mantenimientos = db.mantenimientos || [];
+    mapped.forEach(rec=>{
+      const idx = db.mantenimientos.findIndex(x=> (x.idRecord || x.id) === rec.idRecord);
+      if(idx===-1) db.mantenimientos.unshift(rec);
+      else db.mantenimientos[idx] = Object.assign({}, db.mantenimientos[idx], rec);
+    });
+    saveDB(db);
+
+    setStatus(`Mantenimientos cargados desde servidor: ${mapped.length}`, false);
+    // Recargar la lista local para que aplique el nuevo filtrado
+    loadLocalMaintenances();
+  } catch(err){
+    console.error(err);
+    setStatus('No se pudieron cargar mantenimientos: ' + (err.message||err), true);
+  }
+}
+
+async function importMaintenanceToInvoice(mantIdOrIndex){
+  try{
+    setStatus('Importando mantenimiento...', false);
+    const raw = await fetchMaintenancesFromServer();
+    
+    let list = Array.isArray(raw) ? raw : [];
+    if(list.length === 0) throw new Error('No hay registros en servidor para importar');
+
+    // Map raw to same shape as populate
+    list = list.map(r=>{
+      const idFromRecord = extractRecordId(r) || ('srv-'+Math.random().toString(36).slice(2,9));
+      
+      let mantenimientoId = (r['Nº FACTURA'] || r['N° FACTURA'] || '').toString().trim();
+      
+      if (!mantenimientoId) {
+          const invoiceCandidates = ['Nº FACTURA / ID MANTENIMIENTO','FACTURA','ID FACTURA','ID MANTENIMIENTO'];
+          for(const k of Object.keys(r)){
+            const kn = String(k||'').toLowerCase();
+            if(invoiceCandidates.some(ic=> kn.includes(String(ic).toLowerCase())) && r[k]){
+              mantenimientoId = String(r[k]).trim();
+              break;
+            }
+          }
+      }
+      
+      if(!mantenimientoId && (r['ID MANTENIMIENTO']||r['ID'])) mantenimientoId = String(r['ID MANTENIMIENTO']||r['ID']).trim();
+      if(!mantenimientoId) mantenimientoId = idFromRecord;
+      
+      return {
+        idRecord: String(idFromRecord),
+        mantenimientoId: String(mantenimientoId),
+        fecha: (r['FECHA SERVICIO'] || r.fecha || '').toString(),
+        clienteNombre: (r['CLIENTE'] || r.cliente || '').toString(),
+        clienteId: (r['ID CLIENTE'] || r.clienteId || '').toString(),
+        clienteTelefono: (r['TELÉFONO CLIENTE'] || r.telefono || '').toString(),
+        equipoId: (r['ID EQUIPO'] || r.equipoId || '').toString(),
+        marca: (r['MARCA'] || r.marca || '').toString(),
+        referencia: (r['MODELO / REF.'] || r.referencia || r.modelo || '').toString(),
+        serial: (r['SERIAL'] || r.serial || '').toString(),
+        descripcion: (r['DESCRIPCIÓN INGRESO'] || r.descripcion || '').toString(),
+        problema: (r['PROBLEMA REPORTADO'] || r.problema || '').toString(),
+        tipoMantenimiento: (r['TIPO MANTENIMIENTO'] || r.tipoMantenimiento || r.tipo || '').toString(),
+        detalleAccion: (r['DETALLE/CHEQUEO (Resumen)'] || r.detalle || r.subOpciones || '').toString(),
+        acciones: (r['REPUESTOS / ACCIONES'] || r.acciones || '').toString(),
+        tecnicoNombre: (r['TÉCNICO'] || r.tecnico || r.tecnicoNombre || '').toString(),
+        costo: r['COSTO'] || r.costo || r.valor || 0,
+        factura: (r['FACTURA'] || r.factura || '').toString().trim()
+      };
+    });
+
+    let record = null;
+    if(typeof mantIdOrIndex === 'string' && mantIdOrIndex.trim()){
+      record = list.find(x=> (x.mantenimientoId||'').toString().trim() === mantIdOrIndex.toString().trim());
+    }
+    if(!record && typeof mantIdOrIndex === 'number') record = list[mantIdOrIndex];
+    if(!record) record = list[0];
+    if(!record) throw new Error('No se pudo encontrar el registro de mantenimiento.');
+
+    // If server record has factura use it; else try getNextInvoice; fallback use mantenimientoId as M-...
+    if (record.factura && String(record.factura).trim() !== '') {
+      refs.numFactura.value = String(record.factura).trim();
+    } else {
+      try {
+        const nextInvoice = await getNewInvoiceNumber();
+        if (nextInvoice && String(nextInvoice).trim() && nextInvoice !== 'FAC-XXXX') {
+          refs.numFactura.value = nextInvoice;
+        } else {
+          const rid = record.mantenimientoId ? String(record.mantenimientoId).trim() : String(record.idRecord);
+          // Si no se puede obtener FAC-XXXX, usar M-XXX como temporal
+          refs.numFactura.value = /^M-/.test(rid) ? rid : ('M-' + rid);
+        }
+      } catch(e) {
+        // Fallback en caso de error de red con el API de facturación
+        const rid = record.mantenimientoId ? String(record.mantenimientoId).trim() : String(record.idRecord);
+        refs.numFactura.value = /^M-/.test(rid) ? rid : ('M-' + rid);
+      }
+    }
+
+    refs.fechaServicio.value = record.fecha ? (record.fecha.slice ? record.fecha.slice(0,10) : record.fecha) : new Date().toISOString().slice(0,10);
+    refs.fechaCreacionFactura.value = new Date().toISOString().slice(0,10);
+    refs.tecnico.value = record.tecnicoNombre || '';
+    refs.idCliente.value = record.clienteId || '';
+    refs.clienteNombre.value = record.clienteNombre || ''; // IMPORTAR NOMBRE AUTOMÁTICO
+    refs.clienteTelefono.value = record.clienteTelefono || '';
+    refs.idEquipo.value = record.equipoId || '';
+    refs.modelo.value = record.referencia || '';
+    refs.marca.value = record.marca || '';
+    refs.serial.value = record.serial || '';
+    refs.descripcionIngreso.value = record.descripcion || '';
+    refs.detalleAccionFact.value = record.detalleAccion || '';
+    refs.problemaFact.value = record.problema || '';
+    
+    // ============================================================
+    // LOGICA SOLICITADA: Agregar Tipo de Mantenimiento + Repuestos
+    // ============================================================
+    refs.invoiceItems.innerHTML = '';
+
+    // 1. Agregar el TIPO DE MANTENIMIENTO (Servicio Principal)
+    const tipoServicio = record.tipoMantenimiento || 'Servicio Técnico General';
+    // Buscar precio en el catálogo (ej: Preventivo Hardware -> 65000)
+    const precioServicio = priceLookup(tipoServicio) || 0;
+    // Insertar fila
+    addItem(tipoServicio, 1, precioServicio, 19);
+
+    // 2. Agregar REPUESTOS / ACCIONES (Si existen)
+    if (record.acciones && String(record.acciones).trim()) {
+        const repuestos = String(record.acciones).split(/\r?\n|,/g).map(s => s.trim()).filter(Boolean);
+        repuestos.forEach(repuesto => {
+            // Buscar precio del repuesto
+            const precioRepuesto = priceLookup(repuesto) || 0;
+            addItem(repuesto, 1, precioRepuesto, 19);
+        });
+    }
+    // ============================================================
+    
+    calculateTotal();
+    setStatus('Mantenimiento cargado en factura. N°: ' + refs.numFactura.value, false);
+
+    // persist locally
+    const db = loadDB(); db.mantenimientos = db.mantenimientos || [];
+    if(!db.mantenimientos.find(x=> (x.idRecord || x.id) === record.idRecord)){
+      db.mantenimientos.unshift(record); saveDB(db);
+    } else {
+      // update existing
+      const idx = db.mantenimientos.findIndex(x=> (x.idRecord || x.id) === record.idRecord);
+      db.mantenimientos[idx] = Object.assign({}, db.mantenimientos[idx], record);
+      saveDB(db);
+    }
+    loadLocalMaintenances();
+    return record;
+  } catch(err){
+    console.error(err);
+    setStatus('Error importando mantenimiento: ' + (err.message||err), true);
+    throw err;
+  }
+}
+
+// --------- FORM ACTIONS & INIT ---------
+function clearForm(){
+  refs.numFactura.value = `BORRADOR-${Date.now()}`;
+  refs.fechaServicio.value = new Date().toISOString().slice(0,10);
+  refs.fechaCreacionFactura.value = new Date().toISOString().slice(0,10);
+  refs.tecnico.value = refs.idCliente.value = refs.clienteNombre.value = refs.clienteTelefono.value = ''; // LIMPIAR NOMBRE
+  refs.idEquipo.value = refs.modelo.value = refs.marca.value = refs.serial.value = '';
+  refs.metodoPago.value = '';
+  refs.descripcionIngreso.value = refs.detalleAccionFact.value = refs.problemaFact.value = refs.notas.value = '';
+  refs.invoiceItems.innerHTML = '';
+  addItem('Servicio de Mantenimiento',1,0,19);
+  setStatus('Formulario de Facturación Reiniciado.', false);
+}
+
+refs.btnAddItem.addEventListener('click', ()=> addItem('',1,0,19));
+refs.btnSaveDraft.addEventListener('click', ()=>{
+  try{
+    const inv = getInvoiceData(true);
+    let arr = loadInvoices().filter(i=> i.id !== inv.id);
+    arr.unshift(inv);
+    saveInvoices(arr);
+    renderInvoices();
+    setStatus(`Borrador ${inv.id} guardado localmente.`, false);
+  } catch(e){ setStatus('Error al guardar borrador: ' + e.message, true); }
+});
+refs.btnSubmit.addEventListener('click', async ()=>{
+  try{ const inv = getInvoiceData(false); await submitInvoice(inv); } catch(e){ setStatus('Error de validación: ' + e.message, true); }
+});
+refs.btnLoadLocal.addEventListener('click', loadLocalMaintenances);
+refs.btnLoadServer.addEventListener('click', ()=> populateMaintListFromServer());
+
+// =========================================
+// FUNCIONALIDAD DE IMPRESIÓN AGREGADA
+// =========================================
+refs.btnPrint.addEventListener('click', function(){
+    // 1. Copiar datos del formulario a la plantilla oculta
+    document.getElementById('p_facturaId').textContent = refs.numFactura.value || 'BORRADOR';
+    document.getElementById('p_fecha').textContent = refs.fechaCreacionFactura.value;
+    
+    document.getElementById('p_cliente').textContent = refs.clienteNombre.value || 'Mostrador';
+    document.getElementById('p_clienteId').textContent = refs.idCliente.value || 'N/A';
+    document.getElementById('p_telefono').textContent = refs.clienteTelefono.value || 'N/A';
+    document.getElementById('p_pago').textContent = refs.metodoPago.options[refs.metodoPago.selectedIndex].text;
+    
+    document.getElementById('p_equipo').textContent = refs.idEquipo.value || 'N/A';
+    document.getElementById('p_modelo').textContent = (refs.marca.value + ' ' + refs.modelo.value).trim();
+    document.getElementById('p_serial').textContent = refs.serial.value || 'N/A';
+    document.getElementById('p_tecnico').textContent = refs.tecnico.value || 'N/A';
+    
+    // --- NUEVO: COPIAR DESCRIPCIÓN DE MANTENIMIENTO AL IMPRIMIR ---
+    document.getElementById('p_descIngreso').textContent = refs.descripcionIngreso.value || 'N/A';
+    document.getElementById('p_diagnostico').textContent = refs.detalleAccionFact.value || 'N/A';
+    document.getElementById('p_problema').textContent = refs.problemaFact.value || 'N/A';
+    // ------------------------------------------------------------
+
+    document.getElementById('p_notas').textContent = refs.notas.value;
+    
+    // 2. Copiar tabla de ítems
+    const tbody = document.getElementById('p_itemsBody');
+    tbody.innerHTML = '';
+    const items = refs.invoiceItems.querySelectorAll('div.item-row');
+    
+    items.forEach(item => {
+        const qty = item.querySelector('input[data-qty]').value;
+        const desc = item.querySelector('input[data-desc]').value;
+        const unit = item.querySelector('input[data-unit]').value;
+        const iva = item.querySelector('select[data-iva]').value;
+        const sub = item.querySelector('input[data-sub]').value; // Esto ya incluye iva segun tu logica original
+        
+        // Calcular iva solo para mostrar
+        const unitNum = parseFloat(unit) || 0;
+        const qtyNum = parseFloat(qty) || 0;
+        const ivaRate = parseFloat(iva) || 0;
+        const subTotalBase = unitNum * qtyNum;
+        const ivaAmount = subTotalBase * (ivaRate/100);
+        const finalTotal = subTotalBase + ivaAmount;
+        
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${qty}</td>
+            <td>${desc}</td>
+            <td class="num">${formatCurrency(unitNum)}</td>
+            <td class="num">${iva}%</td>
+            <td class="num">${formatCurrency(finalTotal)}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    // 3. Copiar Totales
+    document.getElementById('p_subtotal').textContent = refs.totalSub.textContent;
+    document.getElementById('p_iva').textContent = refs.totalIVA.textContent;
+    document.getElementById('p_total').textContent = refs.totalFinal.textContent;
+
+    // 4. Ejecutar comando de impresión del navegador
+    window.print();
+});
+
+// init
+(function init(){
+  refs.fechaCreacionFactura.value = new Date().toISOString().slice(0,10);
+  refs.fechaServicio.value = new Date().toISOString().slice(0,10);
+  clearForm();
+  loadLocalMaintenances();
+  renderInvoices();
+  if(!refs.invoiceItems.querySelector('.item-row')) addItem('Servicio de Mantenimiento',1,0,19);
+})();
+</script>
+</body>
+</html>

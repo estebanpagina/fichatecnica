@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Equipos — Mesa de Servicio TIC</title>
+<style>
+  :root{
+    --bg:#f6f8fa; --card:#fff; --accent:#0b5fff; --muted:#6b7280;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:#0b1726}
+  header{background:linear-gradient(90deg,#071b4a 0%, #0b5fff 100%);color:#fff;padding:14px 16px}
+  .wrap{max-width:1100px;margin:18px auto;padding:0 16px}
+  h1{margin:0;font-size:18px}
+  .grid{display:grid;grid-template-columns:1fr 420px;gap:16px;margin-top:14px}
+  @media (max-width:980px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border-radius:10px;padding:14px;box-shadow:0 8px 20px rgba(13,38,77,0.06)}
+  label{display:block;font-weight:600;margin:10px 0 6px;font-size:13px}
+  input,select,textarea{width:100%;padding:10px;border:1px solid #e6e9ef;border-radius:8px;font-size:14px}
+  textarea{min-height:80px;resize:vertical}
+  .row{display:flex;gap:10px}
+  .row > *{flex:1}
+  .btn{background:var(--accent);color:#fff;border:0;padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:700}
+  .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(11,91,255,0.12)}
+  table{width:100%;border-collapse:collapse;margin-top:12px}
+  th,td{padding:8px;border-bottom:1px solid #f0f3f8;text-align:left;font-size:13px}
+  .muted{color:var(--muted);font-size:13px}
+  .small{font-size:13px;color:var(--muted)}
+  .actions{display:flex;gap:8px}
+  .meta{margin-top:10px;font-size:13px;color:var(--muted)}
+  .compact{font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap" style="display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <h1>Equipos — Mesa de Servicio TIC</h1>
+      <div class="small">Registrar características, sistema operativo, versión Office y más</div>
+    </div>
+    <div>
+      <button class="btn ghost" onclick="location.href='index.html'">← Volver</button>
+      <button class="btn" onclick="location.href='index.html'">Inicio</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <section class="card">
+      <h2 style="margin-top:0">Formulario de equipo</h2>
+
+      <form id="equipoForm" onsubmit="return false">
+        <div class="row">
+          <div>
+            <label for="referencia">Referencia / Ref</label>
+            <input id="referencia" placeholder="Ej. 458txc" />
+          </div>
+          <div>
+            <label for="serial">Serial</label>
+            <input id="serial" placeholder="SN123456" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="marca">Marca</label>
+            <select id="marca">
+              <option value="">--Seleccione marca--</option>
+              <option>HP</option>
+              <option>Dell</option>
+              <option>Lenovo</option>
+              <option>Acer</option>
+              <option>Asus</option>
+              <option>Apple</option>
+              <option>Microsoft</option>
+              <option>Sony</option>
+              <option>Samsung</option>
+              <option>LG</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div>
+            <label for="modelo">Modelo</label>
+            <input id="modelo" placeholder="ProBook 450 / Inspiron 15" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="tipo">Tipo</label>
+            <select id="tipo">
+              <option>Portátil</option><option>Escritorio</option><option>All-in-One</option><option>Servidor</option><option>Impresora</option><option>Otro</option>
+            </select>
+          </div>
+          <div>
+            <label for="ubicacion">Ubicación</label>
+            <select id="ubicacion">
+              <option value="">--Seleccione ubicación--</option>
+              <option>Taller</option>
+              <option>Oficina central</option>
+              <option>Almacén</option>
+              <option>Cliente - Sede 1</option>
+              <option>Cliente - Sede 2</option>
+              <option>Sucursal</option>
+              <option>En ruta</option>
+              <option>Otro</option>
+            </select>
+          </div>
+        </div>
+
+        <hr style="margin:12px 0">
+
+        <div class="row">
+          <div>
+            <label for="procesador">Procesador</label>
+            <input id="procesador" placeholder="Ej. Intel Core i7 / AMD Ryzen 7" />
+          </div>
+          <div>
+            <label for="velocidad">Velocidad procesador</label>
+            <select id="velocidad">
+              <option value="">--Seleccione velocidad--</option>
+              <option>1.0 GHz</option>
+              <option>1.2 GHz</option>
+              <option>1.6 GHz</option>
+              <option>1.8 GHz</option>
+              <option>2.0 GHz</option>
+              <option>2.2 GHz</option>
+              <option>2.4 GHz</option>
+              <option>2.6 GHz</option>
+              <option>2.8 GHz</option>
+              <option>3.0 GHz</option>
+              <option>3.2 GHz</option>
+              <option>3.6 GHz</option>
+              <option>4.0 GHz</option>
+              <option>Otro</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="ram">RAM</label>
+            <select id="ram">
+              <option value="">--Seleccione RAM--</option>
+              <option>2 GB</option>
+              <option>4 GB</option>
+              <option>8 GB</option>
+              <option>12 GB</option>
+              <option>16 GB</option>
+              <option>32 GB</option>
+              <option>64 GB</option>
+              <option>128 GB</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div>
+            <label for="disco_tipo">Tipo de disco</label>
+            <select id="disco_tipo">
+              <option>SSD</option><option>HDD</option><option>NVMe</option><option>eMMC</option><option>Otro</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="disco_tam">Tamaño del disco</label>
+            <select id="disco_tam">
+              <option value="">--Seleccione tamaño--</option>
+              <option>64 GB</option>
+              <option>128 GB</option>
+              <option>256 GB</option>
+              <option>512 GB</option>
+              <option>1 TB</option>
+              <option>2 TB</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div>
+            <label for="gpu">Tarjeta gráfica</label>
+            <input id="gpu" placeholder="Ej. Intel Iris / NVIDIA MX450 / NVIDIA GTX 1650" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="red">Tarjeta de red</label>
+            <select id="red">
+              <option>Ethernet</option><option>Wi‑Fi 5</option><option>Wi‑Fi 6</option><option>Bluetooth</option><option>Ethernet + Wi‑Fi</option><option>Otro</option>
+            </select>
+          </div>
+          <div>
+            <label for="pantalla">Tipo de pantalla</label>
+            <select id="pantalla">
+              <option>IPS</option><option>TFT</option><option>OLED</option><option>AMOLED</option><option>LED</option><option>Retina</option><option>Otro</option>
+            </select>
+          </div>
+        </div>
+
+        <hr style="margin:12px 0">
+
+        <div class="row">
+          <div>
+            <label for="so">Sistema operativo</label>
+            <select id="so">
+              <option value="">--Seleccione sistema operativo--</option>
+              <option>Windows 10 Home</option>
+              <option>Windows 10 Pro</option>
+              <option>Windows 11 Home</option>
+              <option>Windows 11 Pro</option>
+              <option>Windows Server 2019</option>
+              <option>Windows Server 2022</option>
+              <option>Ubuntu 20.04</option>
+              <option>Ubuntu 22.04</option>
+              <option>Debian</option>
+              <option>Fedora</option>
+              <option>macOS Monterey</option>
+              <option>macOS Ventura</option>
+              <option>Chrome OS</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div>
+            <label for="office">Versión de Office</label>
+            <select id="office">
+              <option value="">Ninguna</option>
+              <option>Office 2016</option>
+              <option>Office 2019</option>
+              <option>Office 2021</option>
+              <option>Microsoft 365</option>
+              <option>LibreOffice</option>
+              <option>Otro</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="estado">Estado</label>
+            <select id="estado">
+              <option>Disponible</option><option>En servicio</option><option>En reparación</option><option>Retirado</option>
+            </select>
+          </div>
+          <div>
+            <label for="garantia">Garantía</label>
+            <input id="garantia" placeholder="Ej. Hasta 2026-09-30 / Sin garantía" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="responsable">Responsable del registro</label>
+            <input id="responsable" placeholder="Nombre del técnico o responsable" />
+          </div>
+          <div>
+            <label for="fecha_ingreso">Fecha ingreso</label>
+            <input id="fecha_ingreso" type="date" />
+          </div>
+        </div>
+
+        <hr style="margin:12px 0">
+
+        <label for="accesorios">Accesorios</label>
+        <input id="accesorios" placeholder="Cargador; Maletín; Batería" />
+
+        <label for="peso">Peso</label>
+        <input id="peso" placeholder="Ej. 1.6 kg" />
+
+        <label for="color">Color / acabado</label>
+        <input id="color" placeholder="Ej. Plata" />
+
+        <label for="observaciones">Observaciones / historial</label>
+        <textarea id="observaciones" placeholder="Notas, fallas previas, reparaciones realizadas"></textarea>
+
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          <button class="btn" id="saveEquipBtn">Guardar registro</button>
+          <button class="btn ghost" id="resetEquipBtn" type="button">Limpiar</button>
+          <button class="btn ghost" id="syncEquipBtn" type="button">Sincronizar desde Google</button>
+          <button class="btn ghost" id="bulkSyncBtn" type="button" title="Enviar todos los registros locales a Google">Sincronizar todo a Google</button>
+        </div>
+
+        <div id="equipMsg" class="muted meta"></div>
+      </form>
+    </section>
+
+    <aside class="card">
+      <h3 style="margin-top:0">Equipos registrados</h3>
+
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
+        <input type="search" id="searchEquip" placeholder="Buscar por referencia, marca, serial, cliente..." />
+        <button class="btn ghost" id="clearSearchEquip">Limpiar</button>
+      </div>
+
+      <table id="tblEquipos" aria-live="polite">
+        <thead><tr><th>Ref</th><th>Marca / Modelo</th><th>Serial</th><th>SO</th><th>Estado</th></tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <div class="meta">Los registros se guardan localmente y se pueden sincronizar con Google Sheets (si el Web App está disponible).</div>
+    </aside>
+
+  </div>
+</main>
+
+<footer style="max-width:1100px;margin:22px auto;padding:0 16px;color:var(--muted);font-size:13px">
+  <div class="wrap">Creado por: Mesa de Servicio TIC — Equipos</div>
+</footer>
+
+<script>
+/* CONFIG: usa la URL que enviaste */
+const API_URL = "https://script.google.com/macros/s/AKfycbwdBp5mpF3NddioyAQyc0FjdpMh6chAWKSH6AlIgVdYCb_6LOvPImsPCbGkiJAQBPHa/exec";
+
+/* Local DB key */
+const DB = 'ms_demo_v1';
+
+/* DOM refs */
+const refs = {
+  referencia: document.getElementById('referencia'),
+  serial: document.getElementById('serial'),
+  marca: document.getElementById('marca'),
+  modelo: document.getElementById('modelo'),
+  tipo: document.getElementById('tipo'),
+  ubicacion: document.getElementById('ubicacion'),
+  procesador: document.getElementById('procesador'),
+  velocidad: document.getElementById('velocidad'),
+  ram: document.getElementById('ram'),
+  disco_tipo: document.getElementById('disco_tipo'),
+  disco_tam: document.getElementById('disco_tam'),
+  gpu: document.getElementById('gpu'),
+  red: document.getElementById('red'),
+  pantalla: document.getElementById('pantalla'),
+  so: document.getElementById('so'),
+  office: document.getElementById('office'),
+  estado: document.getElementById('estado'),
+  garantia: document.getElementById('garantia'),
+  responsable: document.getElementById('responsable'),
+  fecha_ingreso: document.getElementById('fecha_ingreso'),
+  accesorios: document.getElementById('accesorios'),
+  peso: document.getElementById('peso'),
+  color: document.getElementById('color'),
+  observaciones: document.getElementById('observaciones'),
+  equipMsg: document.getElementById('equipMsg'),
+  tblBody: document.querySelector('#tblEquipos tbody'),
+  searchEquip: document.getElementById('searchEquip'),
+  bulkSyncBtn: document.getElementById('bulkSyncBtn')
+};
+
+/* Utils local DB */
+function loadDB(){
+  try { return JSON.parse(localStorage.getItem(DB)) || {clientes:[],equipos:[],tecnicos:[],tickets:[],facturas:[]} }
+  catch(e){ return {clientes:[],equipos:[],tecnicos:[],tickets:[],facturas:[]} }
+}
+function saveDB(db){ localStorage.setItem(DB, JSON.stringify(db)); }
+
+/* ID generator */
+function newId(prefix='E'){ return prefix + '-' + Math.floor(Math.random()*900000 + 1000).toString(36).toUpperCase(); }
+
+/* Validation */
+function validateEquip(){
+  if(!refs.marca.value.trim()) { showMsg('Marca es obligatoria.', true); refs.marca.focus(); return false; }
+  if(!refs.tipo.value.trim()) { showMsg('Tipo es obligatorio.', true); refs.tipo.focus(); return false; }
+  return true;
+}
+
+/* Show message */
+function showMsg(msg, isError=false){
+  refs.equipMsg.textContent = msg;
+  refs.equipMsg.style.color = isError ? '#b91c1c' : 'inherit';
+}
+
+/* Render list */
+function renderEquipList(filter=''){
+  const db = loadDB();
+  const q = (filter||'').trim().toLowerCase();
+  refs.tblBody.innerHTML = '';
+  const list = (db.equipos||[]).filter(e=>{
+    if(!q) return true;
+    return (e.referencia||'').toLowerCase().includes(q) ||
+           (e.marca||'').toLowerCase().includes(q) ||
+           (e.serial||'').toLowerCase().includes(q) ||
+           (e.modelo||'').toLowerCase().includes(q);
+  }).sort((a,b)=> (a.marca||'').localeCompare(b.marca||''));
+  if(list.length===0){
+    refs.tblBody.innerHTML = '<tr><td colspan="5" class="muted compact">No hay equipos registrados.</td></tr>';
+    return;
+  }
+  list.forEach(e=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${e.referencia||e.id||''}</td>
+      <td>${(e.marca||'') + (e.modelo? (' / '+e.modelo): '')}</td>
+      <td>${e.serial||''}</td>
+      <td>${e.so||''}</td>
+      <td>${e.estado||''}</td>`;
+    tr.addEventListener('click', ()=> populateForm(e.id));
+    refs.tblBody.appendChild(tr);
+  });
+}
+
+/* Populate form for edit */
+function populateForm(id){
+  const db = loadDB();
+  const item = (db.equipos||[]).find(x=>x.id===id);
+  if(!item) return alert('Registro no encontrado.');
+  refs.referencia.value = item.referencia||'';
+  refs.serial.value = item.serial||'';
+  refs.marca.value = item.marca||'';
+  refs.modelo.value = item.modelo||'';
+  refs.tipo.value = item.tipo||'Portátil';
+  refs.ubicacion.value = item.ubicacion||'';
+  refs.procesador.value = item.procesador||'';
+  refs.velocidad.value = item.velocidad||'';
+  refs.ram.value = item.ram||'';
+  refs.disco_tipo.value = item.disco_tipo||'';
+  refs.disco_tam.value = item.disco_tam||'';
+  refs.gpu.value = item.gpu||'';
+  refs.red.value = item.red||'';
+  refs.pantalla.value = item.pantalla||'';
+  refs.so.value = item.so||'';
+  refs.office.value = item.office||'';
+  refs.estado.value = item.estado||'';
+  refs.garantia.value = item.garantia||'';
+  refs.responsable.value = item.responsable||'';
+  refs.fecha_ingreso.value = item.fecha_ingreso||'';
+  refs.accesorios.value = item.accesorios||'';
+  refs.peso.value = item.peso||'';
+  refs.color.value = item.color||'';
+  refs.observaciones.value = item.observaciones||'';
+  showMsg('Cargado registro para editar. Guardar actualizará el registro.', false);
+  refs._editingId = item.id;
+}
+
+/* Clear form */
+function clearForm(){
+  Object.keys(refs).forEach(k=>{
+    if(['equipMsg','tblBody','searchEquip','bulkSyncBtn'].includes(k)) return;
+    if(refs[k] && refs[k].tagName) refs[k].value = '';
+  });
+  refs.fecha_ingreso.value = '';
+  refs._editingId = null;
+  showMsg('');
+}
+
+/* Save local and attempt server post (FormData) */
+async function saveEquipo(){
+  if(!validateEquip()) return;
+  const db = loadDB();
+  const id = refs._editingId || newId('E');
+  const item = {
+    id,
+    referencia: refs.referencia.value.trim() || id,
+    serial: refs.serial.value.trim(),
+    marca: refs.marca.value.trim(),
+    modelo: refs.modelo.value.trim(),
+    tipo: refs.tipo.value,
+    ubicacion: refs.ubicacion.value,
+    procesador: refs.procesador.value.trim(),
+    velocidad: refs.velocidad.value || '',
+    ram: refs.ram.value || '',
+    disco_tipo: refs.disco_tipo.value || '',
+    disco_tam: refs.disco_tam.value || '',
+    gpu: refs.gpu.value.trim(),
+    red: refs.red.value || '',
+    pantalla: refs.pantalla.value || '',
+    so: refs.so.value || '',
+    office: refs.office.value || '',
+    estado: refs.estado.value,
+    garantia: refs.garantia.value.trim(),
+    responsable: refs.responsable.value.trim(),
+    fecha_ingreso: refs.fecha_ingreso.value || new Date().toISOString().slice(0,10),
+    accesorios: refs.accesorios.value.trim(),
+    peso: refs.peso.value.trim(),
+    color: refs.color.value.trim(),
+    observaciones: refs.observaciones.value.trim(),
+    creadoEn: new Date().toISOString()
+  };
+
+  // update or add
+  db.equipos = db.equipos || [];
+  const idx = db.equipos.findIndex(x=>x.id===id);
+  if(idx >= 0) db.equipos[idx] = item; else db.equipos.push(item);
+  saveDB(db);
+  renderEquipList(refs.searchEquip.value);
+  showMsg('Registro guardado localmente. Intentando enviar a Google...');
+
+  // Try to send to server using FormData (evita preflight) — incluye sheet=equipos
+  try {
+    const fd = new FormData();
+    fd.append('sheet', 'equipos');
+
+    // agrega todas las propiedades del item
+    Object.keys(item).forEach(k => fd.append(k, item[k] == null ? '' : item[k]));
+
+    const res = await fetch(API_URL, { method: 'POST', body: fd });
+    const text = await res.text();
+    let data;
+    try{ data = JSON.parse(text); } catch(e){ data = null; }
+    if (data && data.ok) {
+      showMsg('Guardado local y sincronizado con Google (id: ' + (data.id || '(sin id)') + ')');
+    } else {
+      showMsg('Guardado local. Servidor respondió: ' + (text || ('HTTP ' + res.status)), true);
+    }
+  } catch (err) {
+    showMsg('Guardado local. Error conexión al servidor: ' + (err.message || err), true);
+  }
+
+  clearForm();
+}
+
+/* Bulk sync: enviar todo el array local a Google Sheets en un solo POST JSON */
+async function bulkSyncToGoogle(){
+  const db = loadDB();
+  const items = db.equipos || [];
+  if(items.length === 0){
+    showMsg('No hay registros locales para sincronizar.', true);
+    return;
+  }
+  showMsg('Enviando ' + items.length + ' registros a Google (bulk)...');
+  try {
+    const body = {
+      action: 'bulk',
+      sheet: 'equipos',
+      items: items
+    };
+    const res = await fetch(API_URL + '?action=bulk', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if(data && data.ok){
+      showMsg('Bulk sincronizado: ' + (data.count || items.length) + ' registros', false);
+    } else {
+      showMsg('Bulk: servidor respondió: ' + (JSON.stringify(data) || 'sin cuerpo'), true);
+    }
+  } catch(err){
+    showMsg('Error bulk sincronización: ' + (err.message || err), true);
+    console.error('bulk sync error', err);
+  }
+}
+
+/* Sync equipments from Google (doGet must return array) */
+async function syncEquipFromGoogle(showMsgFlag=true){
+  if(showMsgFlag) showMsg('Sincronizando desde Google...');
+  try {
+    const res = await fetch(API_URL + '?sheet=equipos');
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if(!Array.isArray(data)) throw new Error('Respuesta inválida');
+    const items = data.map(r => ({
+      id: (r.id || r.ID || newId('E')).toString(),
+      referencia: r.referencia || r.Ref || r.referencia || r.id || '',
+      serial: r.serial || r.Serial || '',
+      marca: r.marca || r.Marca || '',
+      modelo: r.modelo || '',
+      tipo: r.tipo || '',
+      ubicacion: r.ubicacion || '',
+      procesador: r.procesador || '',
+      velocidad: r.velocidad || '',
+      ram: r.ram || '',
+      disco_tipo: r.disco_tipo || r.discoTipo || '',
+      disco_tam: r.disco_tam || '',
+      gpu: r.gpu || '',
+      red: r.red || '',
+      pantalla: r.pantalla || '',
+      so: r.so || r.sistema || '',
+      office: r.office || r.version_office || '',
+      estado: r.estado || '',
+      garantia: r.garantia || '',
+      responsable: r.responsable || '',
+      fecha_ingreso: r.fecha_ingreso || r.created || '',
+      accesorios: r.accesorios || '',
+      peso: r.peso || '',
+      color: r.color || '',
+      observaciones: r.observaciones || '',
+      creadoEn: r.creadoEn || r.creado || ''
+    }));
+    const db = loadDB();
+    db.equipos = items;
+    saveDB(db);
+    renderEquipList(refs.searchEquip.value);
+    if(showMsgFlag) showMsg('Sincronizado (' + items.length + ' equipos)');
+    return { ok:true, count: items.length };
+  } catch(err){
+    if(showMsgFlag) showMsg('Error sincronización: ' + (err.message || err), true);
+    console.error('sync error', err);
+    return { ok:false, error: err.message || err };
+  }
+}
+
+/* Events */
+document.getElementById('saveEquipBtn').addEventListener('click', saveEquipo);
+document.getElementById('resetEquipBtn').addEventListener('click', clearForm);
+document.getElementById('syncEquipBtn').addEventListener('click', ()=> syncEquipFromGoogle(true));
+refs.bulkSyncBtn.addEventListener('click', bulkSyncToGoogle);
+refs.searchEquip.addEventListener('input', ()=> renderEquipList(refs.searchEquip.value));
+document.getElementById('clearSearchEquip').addEventListener('click', ()=> { refs.searchEquip.value=''; renderEquipList(''); });
+
+/* Init */
+(function init(){
+  const db = loadDB();
+  if(!db.equipos) db.equipos = [];
+  saveDB(db);
+  renderEquipList();
+})();
+</script>
+
+</body>
+</html>

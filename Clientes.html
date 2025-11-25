@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Registrar Cliente — Mesa de Servicio TIC</title>
+<style>
+  :root{
+    --bg:#f6f8fa; --card:#fff; --accent:#0b5fff; --muted:#6b7280;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:#0b1726}
+  header{background:linear-gradient(90deg,#071b4a 0%, #0b5fff 100%);color:#fff;padding:14px 16px}
+  .wrap{max-width:1000px;margin:18px auto;padding:0 16px}
+  h1{margin:0;font-size:18px}
+  .small{font-size:13px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:1fr 380px;gap:16px;margin-top:14px}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border-radius:10px;padding:14px;box-shadow:0 8px 20px rgba(13,38,77,0.06)}
+  label{display:block;font-weight:600;margin:10px 0 6px;font-size:13px}
+  input,select,textarea{width:100%;padding:10px;border:1px solid #e6e9ef;border-radius:8px;font-size:14px}
+  textarea{min-height:80px;resize:vertical}
+  .row{display:flex;gap:10px}
+  .row > *{flex:1}
+  .btn{background:var(--accent);color:#fff;border:0;padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:700}
+  .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(11,91,255,0.12)}
+  table{width:100%;border-collapse:collapse;margin-top:12px}
+  th,td{padding:8px;border-bottom:1px solid #f0f3f8;text-align:left;font-size:14px}
+  .actions{display:flex;gap:6px}
+  .muted{color:var(--muted);font-size:13px}
+  .search{display:flex;gap:8px;margin-top:8px}
+  input[type="search"]{flex:1;padding:8px;border-radius:8px;border:1px solid #e6e9ef}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap" style="display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <h1>Registrar Cliente — Mesa de Servicio TIC</h1>
+      <div class="small">Agrega y administra clientes; se guardan localmente para la demo</div>
+    </div>
+    <div>
+      <button class="btn ghost" onclick="location.href='index.html'">← Volver</button>
+      <button class="btn" id="goHome" style="margin-left:8px" onclick="location.href='Navegacion.html'">Inicio</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <section class="card">
+      <h2 style="margin-top:0">Formulario cliente</h2>
+      <form id="clienteForm" onsubmit="return false" novalidate>
+        <label for="nombre">Nombre completo</label>
+        <input id="nombre" required placeholder="Ej. Juan Pérez" />
+
+        <div class="row">
+          <div>
+            <label for="documento">Documento</label>
+            <input id="documento" placeholder="C.C. / NIT / Otro" />
+          </div>
+          <div>
+            <label for="telefono">Teléfono</label>
+            <input id="telefono" placeholder="Ej. 3101234567" />
+          </div>
+        </div>
+
+        <label for="email">Correo electrónico</label>
+        <input id="email" type="email" placeholder="ejemplo@correo.com" />
+
+        <label for="direccion">Dirección</label>
+        <input id="direccion" placeholder="Dirección, ciudad" />
+
+        <label for="notas">Notas / Observaciones</label>
+        <textarea id="notas" placeholder="Notas adicionales"></textarea>
+
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn" id="saveBtn">Guardar cliente</button>
+          <button class="btn ghost" id="resetBtn" type="button">Limpiar</button>
+        </div>
+        <div id="formMsg" class="muted" style="margin-top:10px"></div>
+      </form>
+    </section>
+
+    <aside class="card">
+      <h3 style="margin-top:0">Clientes registrados</h3>
+      <div class="search">
+        <input type="search" id="search" placeholder="Buscar por nombre, documento o teléfono" />
+        <button class="btn ghost" id="clearSearch">Limpiar</button>
+      </div>
+
+      <table id="tblClientes" aria-live="polite">
+        <thead><tr><th>Id</th><th>Nombre</th><th>Teléfono</th><th>Correo</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <div class="muted" style="margin-top:10px">Los datos se guardan en el navegador (localStorage). Para integrarlo con Navegacion.html, ambos archivos deben usar la misma clave: <strong>ms_demo_v1</strong>.</div>
+    </aside>
+  </div>
+</main>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbxSCYkEZy22IRhMRHUhnKmYCwsb6I4gMWc7V32dhkVyJVnk7BvEusBI09bx-BfpKSnq/exec";
+
+const nombre     = document.getElementById('nombre');
+const documento  = document.getElementById('documento');
+const telefono   = document.getElementById('telefono');
+const email      = document.getElementById('email');
+const direccion  = document.getElementById('direccion');
+const notas      = document.getElementById('notas');
+const formMsg    = document.getElementById('formMsg');
+const saveBtn    = document.getElementById('saveBtn');
+const resetBtn   = document.getElementById('resetBtn');
+
+saveBtn.addEventListener('click', async () => {
+  const fd = new FormData();
+  fd.append('nombre', nombre.value.trim());
+  fd.append('documento', documento.value.trim());
+  fd.append('telefono', telefono.value.trim());
+  fd.append('email', email.value.trim());
+  fd.append('direccion', direccion.value.trim());
+  fd.append('notas', (notas ? notas.value.trim() : ''));
+
+  if (!fd.get('nombre') || !fd.get('telefono')) {
+    formMsg.textContent = 'Nombre y teléfono son obligatorios.';
+    return;
+  }
+
+  formMsg.textContent = 'Guardando...';
+
+  try {
+    const res = await fetch(API_URL, { method: 'POST', body: fd });
+    const text = await res.text();
+    let data;
+    try { data = JSON.parse(text); } catch {}
+
+    if (data && data.ok) {
+      formMsg.textContent = 'Cliente guardado con ID: ' + (data.id || '(sin id)');
+      limpiarFormulario();
+    } else {
+      formMsg.textContent = 'Respuesta no válida: ' + (text || ('HTTP ' + res.status));
+    }
+  } catch (err) {
+    formMsg.textContent = 'Error de conexión: ' + (err.message || err);
+  }
+});
+
+resetBtn.addEventListener('click', () => {
+  limpiarFormulario();
+  formMsg.textContent = '';
+});
+
+function limpiarFormulario(){
+  nombre.value = '';
+  documento.value = '';
+  telefono.value = '';
+  email.value = '';
+  direccion.value = '';
+  if (notas) notas.value = '';
+}
+</script>
+
+
+
+
+
+</body>
+</html>

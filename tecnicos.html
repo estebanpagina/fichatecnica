@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Técnicos — Mesa de Servicio TIC</title>
+<style>
+  :root{ --bg:#f6f8fa; --card:#fff; --accent:#0b5fff; --muted:#6b7280;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:#0b1726}
+  header{background:linear-gradient(90deg,#071b4a 0%, #0b5fff 100%);color:#fff;padding:14px 16px}
+  .wrap{max-width:1100px;margin:18px auto;padding:0 16px}
+  h1{margin:0;font-size:18px}
+  .grid{display:grid;grid-template-columns:1fr 420px;gap:16px;margin-top:14px}
+  @media (max-width:980px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border-radius:10px;padding:14px;box-shadow:0 8px 20px rgba(13,38,77,0.06)}
+  label{display:block;font-weight:600;margin:10px 0 6px;font-size:13px}
+  input,select,textarea{width:100%;padding:10px;border:1px solid #e6e9ef;border-radius:8px;font-size:14px}
+  textarea{min-height:80px;resize:vertical}
+  .row{display:flex;gap:10px}
+  .row > *{flex:1}
+  .btn{background:var(--accent);color:#fff;border:0;padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:700}
+  .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(11,91,255,0.12)}
+  table{width:100%;border-collapse:collapse;margin-top:12px}
+  th,td{padding:8px;border-bottom:1px solid #f0f3f8;text-align:left;font-size:13px}
+  .muted{color:var(--muted);font-size:13px}
+  .small{font-size:13px;color:var(--muted)}
+  .meta{margin-top:10px;font-size:13px;color:var(--muted)}
+  .compact{font-size:13px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{padding:8px 10px;border:1px solid #e6e9ef;border-radius:999px;cursor:pointer;font-size:13px}
+  .chip.active{background:#eff6ff;border-color:#cfe0ff;color:#0b5fff}
+  .inline{display:flex;gap:8px;align-items:center}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap" style="display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <h1>Técnicos — Mesa de Servicio TIC</h1>
+      <div class="small">Registrar técnicos, especialidad, contacto y disponibilidad</div>
+    </div>
+    <div>
+      <button class="btn ghost" onclick="location.href='index.html'">← Volver</button>
+      <button class="btn" onclick="location.href='Navegacion.html'">Inicio</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <section class="card">
+      <h2 style="margin-top:0">Formulario de técnico</h2>
+
+      <form id="tecForm" onsubmit="return false">
+        <div class="row">
+          <div>
+            <label for="nombre">Nombre</label>
+            <input id="nombre" placeholder="Ej. Juan Pérez" />
+          </div>
+          <div>
+            <label for="especialidad">Especialidad</label>
+            <select id="especialidad">
+              <option value="">-- Seleccione especialidad --</option>
+              <option>Hardware</option>
+              <option>Software</option>
+              <option>Redes</option>
+              <option>Soporte en sitio</option>
+              <option>Soporte remoto</option>
+              <option>Electrónica</option>
+              <option>Impresoras</option>
+              <option>Servidores</option>
+              <option>CCTV</option>
+              <option>Telecomunicaciones</option>
+              <option>Otro</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="telefono">Teléfono</label>
+            <input id="telefono" placeholder="Ej. 310 000 0000" />
+          </div>
+          <div>
+            <label for="email">Email</label>
+            <input id="email" type="email" placeholder="tecnico@empresa.com" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Horario</label>
+            <div class="chips" id="horarioPresets">
+              <div class="chip" data-preset="LV">L–V 8:00–17:00</div>
+              <div class="chip" data-preset="LV6">L–V 9:00–18:00</div>
+              <div class="chip" data-preset="SAB">Sábados 8:00–12:00</div>
+              <div class="chip" data-preset="TURNOS">Turnos 6:00–14:00 / 14:00–22:00</div>
+              <div class="chip" data-preset="NOCT">Nocturno 22:00–6:00</div>
+            </div>
+            <div class="inline" style="margin-top:8px">
+              <div style="flex:1">
+                <label for="horaDesde" class="small">Desde</label>
+                <input id="horaDesde" type="time" value="08:00" />
+              </div>
+              <div style="flex:1">
+                <label for="horaHasta" class="small">Hasta</label>
+                <input id="horaHasta" type="time" value="17:00" />
+              </div>
+              <button class="btn ghost" id="aplicarHorario" type="button">Aplicar</button>
+            </div>
+            <input id="horario" placeholder="Ej. L–V 8:00–17:00" style="margin-top:8px" />
+          </div>
+          <div>
+            <label for="estado">Estado</label>
+            <select id="estado">
+              <option>Disponible</option>
+              <option>Ocupado</option>
+              <option>En ruta</option>
+              <option>Fuera de servicio</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="observaciones">Observaciones</label>
+        <textarea id="observaciones" placeholder="Notas, certificaciones, áreas de cobertura"></textarea>
+
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          <button class="btn" id="saveTecBtn">Guardar técnico</button>
+          <button class="btn ghost" id="resetTecBtn" type="button">Limpiar</button>
+          <button class="btn ghost" id="syncTecBtn" type="button">Sincronizar desde Google</button>
+          <button class="btn ghost" id="bulkSyncBtn" type="button" title="Enviar todos los técnicos locales a Google">Sincronizar todo a Google</button>
+        </div>
+
+        <div id="tecMsg" class="muted meta"></div>
+      </form>
+    </section>
+
+    <aside class="card">
+      <h3 style="margin-top:0">Técnicos registrados</h3>
+
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
+        <input type="search" id="searchTec" placeholder="Buscar por nombre, especialidad, email..." />
+        <button class="btn ghost" id="clearSearchTec">Limpiar</button>
+      </div>
+
+      <table id="tblTecnicos" aria-live="polite">
+        <thead><tr><th>Nombre</th><th>Especialidad</th><th>Teléfono</th><th>Email</th><th>Estado</th></tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <div class="meta">Los registros se guardan localmente y se pueden sincronizar con Google Sheets.</div>
+    </aside>
+
+  </div>
+</main>
+
+<footer style="max-width:1100px;margin:22px auto;padding:0 16px;color:var(--muted);font-size:13px">
+  <div class="wrap">Creado por: Mesa de Servicio TIC — Técnicos</div>
+</footer>
+
+<script>
+/* CONFIG: URL del Web App */
+const API_URL = "https://script.google.com/macros/s/AKfycby5MdiYiLwjBP3Rbrh93Y3SIvlQlMgToTukJwRIu-yOBKqpS2TDECgncTunpvbPQXK4/exec";
+
+/* Local DB key */
+const DB = 'ms_demo_v1';
+
+/* DOM refs */
+const refs = {
+  nombre: document.getElementById('nombre'),
+  especialidad: document.getElementById('especialidad'),
+  telefono: document.getElementById('telefono'),
+  email: document.getElementById('email'),
+  horario: document.getElementById('horario'),
+  horaDesde: document.getElementById('horaDesde'),
+  horaHasta: document.getElementById('horaHasta'),
+  estado: document.getElementById('estado'),
+  observaciones: document.getElementById('observaciones'),
+  tecMsg: document.getElementById('tecMsg'),
+  tblBody: document.querySelector('#tblTecnicos tbody'),
+  searchTec: document.getElementById('searchTec'),
+  aplicarHorario: document.getElementById('aplicarHorario'),
+  horarioPresets: document.getElementById('horarioPresets')
+};
+
+/* Utils local DB */
+function loadDB(){
+  try { return JSON.parse(localStorage.getItem(DB)) || {clientes:[],equipos:[],tecnicos:[],tickets:[],facturas:[]} }
+  catch(e){ return {clientes:[],equipos:[],tecnicos:[],tickets:[],facturas:[]} }
+}
+function saveDB(db){ localStorage.setItem(DB, JSON.stringify(db)); }
+
+/* ID generator */
+function newId(prefix='T'){ return prefix + '-' + Math.floor(Math.random()*900000 + 1000).toString(36).toUpperCase(); }
+
+/* Validation */
+function validateTec(){
+  if(!refs.nombre.value.trim()) { showMsg('Nombre es obligatorio.', true); refs.nombre.focus(); return false; }
+  if(!refs.especialidad.value.trim()) { showMsg('Especialidad es obligatoria.', true); refs.especialidad.focus(); return false; }
+  if(!refs.horario.value.trim()) { showMsg('Horario es obligatorio (usa un preset o Aplicar).', true); refs.horario.focus(); return false; }
+  return true;
+}
+
+/* Show message */
+function showMsg(msg, isError=false){
+  refs.tecMsg.textContent = msg;
+  refs.tecMsg.style.color = isError ? '#b91c1c' : 'inherit';
+}
+
+/* Horario: presets y “Aplicar” */
+function setPreset(p){
+  const clearActive = () => [...refs.horarioPresets.querySelectorAll('.chip')].forEach(c => c.classList.remove('active'));
+  clearActive();
+  const chip = refs.horarioPresets.querySelector(`.chip[data-preset="${p}"]`);
+  if(chip) chip.classList.add('active');
+
+  switch(p){
+    case 'LV': refs.horaDesde.value='08:00'; refs.horaHasta.value='17:00'; refs.horario.value='L–V 8:00–17:00'; break;
+    case 'LV6': refs.horaDesde.value='09:00'; refs.horaHasta.value='18:00'; refs.horario.value='L–V 9:00–18:00'; break;
+    case 'SAB': refs.horaDesde.value='08:00'; refs.horaHasta.value='12:00'; refs.horario.value='Sábados 8:00–12:00'; break;
+    case 'TURNOS': refs.horario.value='Turnos 6:00–14:00 / 14:00–22:00'; break;
+    case 'NOCT': refs.horario.value='Nocturno 22:00–6:00'; break;
+  }
+}
+refs.horarioPresets.addEventListener('click', (e)=>{
+  const el = e.target.closest('.chip');
+  if(!el) return;
+  setPreset(el.dataset.preset);
+});
+refs.aplicarHorario.addEventListener('click', ()=>{
+  const d = refs.horaDesde.value || '08:00';
+  const h = refs.horaHasta.value || '17:00';
+  refs.horario.value = `L–V ${d}–${h}`;
+  showMsg('Horario aplicado.', false);
+});
+
+/* Render list */
+function renderTecList(filter=''){
+  const db = loadDB();
+  const q = (filter||'').trim().toLowerCase();
+  refs.tblBody.innerHTML = '';
+  const list = (db.tecnicos||[]).filter(t=>{
+    if(!q) return true;
+    return (t.nombre||'').toLowerCase().includes(q) ||
+           (t.especialidad||'').toLowerCase().includes(q) ||
+           (t.email||'').toLowerCase().includes(q) ||
+           (t.telefono||'').toLowerCase().includes(q);
+  }).sort((a,b)=> (a.nombre||'').localeCompare(b.nombre||''));
+  if(list.length===0){
+    refs.tblBody.innerHTML = '<tr><td colspan="5" class="muted compact">No hay técnicos registrados.</td></tr>';
+    return;
+  }
+  list.forEach(t=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${t.nombre||''}</td>
+      <td>${t.especialidad||''}</td>
+      <td>${t.telefono||''}</td>
+      <td>${t.email||''}</td>
+      <td>${t.estado||''}</td>`;
+    tr.addEventListener('click', ()=> populateForm(t.id));
+    refs.tblBody.appendChild(tr);
+  });
+}
+
+/* Populate form for edit */
+function populateForm(id){
+  const db = loadDB();
+  const item = (db.tecnicos||[]).find(x=>x.id===id);
+  if(!item) return alert('Registro no encontrado.');
+  refs.nombre.value = item.nombre||'';
+  refs.especialidad.value = item.especialidad||'';
+  refs.telefono.value = item.telefono||'';
+  refs.email.value = item.email||'';
+  refs.horario.value = item.horario||'';
+  refs.estado.value = item.estado||'Disponible';
+  refs.observaciones.value = item.observaciones||'';
+  showMsg('Cargado técnico para editar. Guardar actualizará el registro.', false);
+  refs._editingId = item.id;
+}
+
+/* Clear form */
+function clearForm(){
+  Object.keys(refs).forEach(k=>{
+    if(['tecMsg','tblBody','searchTec','aplicarHorario','horarioPresets'].includes(k)) return;
+    if(refs[k] && refs[k].tagName) refs[k].value = '';
+  });
+  [...refs.horarioPresets.querySelectorAll('.chip')].forEach(c => c.classList.remove('active'));
+  refs._editingId = null;
+  showMsg('');
+}
+
+/* Save local and attempt server post */
+async function saveTecnico(){
+  if(!validateTec()) return;
+  const db = loadDB();
+  const id = refs._editingId || newId('T');
+  const item = {
+    id,
+    nombre: refs.nombre.value.trim(),
+    especialidad: refs.especialidad.value.trim(),
+    telefono: refs.telefono.value.trim(),
+    email: refs.email.value.trim(),
+    horario: refs.horario.value.trim(),
+    estado: refs.estado.value,
+    observaciones: refs.observaciones.value.trim(),
+    creadoEn: new Date().toISOString()
+  };
+
+  db.tecnicos = db.tecnicos || [];
+  const idx = db.tecnicos.findIndex(x=>x.id===id);
+  if(idx >= 0) db.tecnicos[idx] = item; else db.tecnicos.push(item);
+  saveDB(db);
+  renderTecList(refs.searchTec.value);
+  showMsg('Registro guardado localmente. Enviando a Google...');
+
+  try {
+    const fd = new FormData();
+    fd.append('sheet', 'tecnicos');
+    // Encabezados de tu hoja: Id, nombre, especialidad, teléfono, email, horario, estado, observaciones, creación
+    fd.append('Id', item.id);
+    fd.append('nombre', item.nombre);
+    fd.append('especialidad', item.especialidad);
+    fd.append('teléfono', item.telefono);
+    fd.append('email', item.email);
+    fd.append('horario', item.horario);
+    fd.append('estado', item.estado);
+    fd.append('observaciones', item.observaciones);
+    fd.append('creación', item.creadoEn);
+
+    const res = await fetch(API_URL, { method: 'POST', body: fd });
+    const text = await res.text();
+    let data;
+    try{ data = JSON.parse(text); } catch(e){ data = null; }
+    if (data && data.ok) {
+      showMsg('Sincronizado con Google (id: ' + item.id + ')');
+    } else {
+      showMsg('Guardado local. Servidor respondió: ' + (text || ('HTTP ' + res.status)), true);
+    }
+  } catch (err) {
+    showMsg('Guardado local. Error conexión al servidor: ' + (err.message || err), true);
+  }
+
+  clearForm();
+}
+
+/* Bulk sync */
+async function bulkSyncToGoogle(){
+  const db = loadDB();
+  const items = (db.tecnicos || []).map(t => ({
+    Id: t.id,
+    nombre: t.nombre,
+    especialidad: t.especialidad,
+    teléfono: t.telefono,
+    email: t.email,
+    horario: t.horario,
+    estado: t.estado,
+    observaciones: t.observaciones,
+    creación: t.creadoEn
+  }));
+  if(items.length === 0){
+    showMsg('No hay técnicos para sincronizar.', true);
+    return;
+  }
+  showMsg('Enviando ' + items.length + ' técnicos (bulk)...');
+  try {
+    const body = { action: 'bulk', sheet: 'tecnicos', items };
+    const res = await fetch(API_URL + '?action=bulk', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if(data && data.ok){
+      showMsg('Bulk sincronizado: ' + (data.count || items.length) + ' técnicos');
+    } else {
+      showMsg('Bulk: servidor respondió: ' + (JSON.stringify(data) || 'sin cuerpo'), true);
+    }
+  } catch(err){
+    showMsg('Error bulk: ' + (err.message || err), true);
+    console.error('bulk sync error', err);
+  }
+}
+
+/* Sync desde Google */
+async function syncTecnicosFromGoogle(showMsgFlag=true){
+  if(showMsgFlag) showMsg('Sincronizando técnicos desde Google...');
+  try {
+    const res = await fetch(API_URL + '?sheet=tecnicos');
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if(!Array.isArray(data)) throw new Error('Respuesta inválida');
+    const items = data.map(r => ({
+      id: (r.Id || r.id || r.ID || newId('T')).toString(),
+      nombre: r.nombre || r.Name || '',
+      especialidad: r.especialidad || '',
+      telefono: r['teléfono'] || r.telefono || r.phone || '',
+      email: r.email || '',
+      horario: r.horario || '',
+      estado: r.estado || '',
+      observaciones: r.observaciones || '',
+      creadoEn: r['creación'] || r.creadoEn || r.creado || ''
+    }));
+    const db = loadDB();
+    db.tecnicos = items;
+    saveDB(db);
+    renderTecList(refs.searchTec.value);
+    if(showMsgFlag) showMsg('Sincronizado (' + items.length + ' técnicos)');
+    return { ok:true, count: items.length };
+  } catch(err){
+    if(showMsgFlag) showMsg('Error sincronización: ' + (err.message || err), true);
+    console.error('sync error', err);
+    return { ok:false, error: err.message || err };
+  }
+}
+
+/* Events */
+document.getElementById('saveTecBtn').addEventListener('click', saveTecnico);
+document.getElementById('resetTecBtn').addEventListener('click', clearForm);
+document.getElementById('syncTecBtn').addEventListener('click', ()=> syncTecnicosFromGoogle(true));
+document.getElementById('bulkSyncBtn').addEventListener('click', bulkSyncToGoogle);
+refs.searchTec.addEventListener('input', ()=> renderTecList(refs.searchTec.value));
+document.getElementById('clearSearchTec').addEventListener('click', ()=> { refs.searchTec.value=''; renderTecList(''); });
+
+/* Init */
+(function init(){
+  const db = loadDB();
+  if(!db.tecnicos) db.tecnicos = [];
+  saveDB(db);
+  renderTecList();
+})();
+</script>
+
+</body>
+</html>

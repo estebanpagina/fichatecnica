@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Mantenimientos — Mesa de Servicio TIC</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f0f2f5;
+  --card:#ffffff;
+  --primary:#2563eb;
+  --primary-hover:#1d4ed8;
+  --primary-light:#eff6ff;
+  --border:#e5e7eb;
+  --text:#1f2937;
+  --muted:#6b7280;
+  --radius:12px;
+  --shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+/* BASE */
+body{ margin:0; padding:0; background:var(--bg); color:var(--text); line-height: 1.5; }
+
+.container{ width:100%; max-width:1300px; margin: 0 auto; padding:20px; box-sizing: border-box; }
+
+/* HEADER */
+.header{
+  background:var(--card); padding:16px 24px; border-radius:var(--radius);
+  border:1px solid var(--border); box-shadow:var(--shadow);
+  display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap: wrap; gap: 15px;
+}
+.brand { display: flex; align-items: center; gap: 16px; }
+.logo{
+  background:var(--primary); color:white; width:48px; height:48px; border-radius:10px;
+  display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:700; flex-shrink: 0;
+}
+.title h1{ margin:0; font-size:18px; font-weight:700; color: #111827; }
+.title p{ margin:0; font-size:13px; color:var(--muted); }
+
+/* LAYOUT GRID */
+.grid{
+  display:grid;
+  grid-template-columns: 1fr 380px; /* Formulario ancho, Historial a la derecha */
+  gap:24px; align-items: start;
+}
+@media(max-width:1024px){
+  .grid{grid-template-columns:1fr;} 
+  .header{flex-direction:column; align-items:stretch;}
+  .actions { display: flex; justify-content: flex-end; }
+}
+
+/* CARD */
+.card{
+  background:var(--card); padding:24px; border-radius:var(--radius);
+  border:1px solid var(--border); box-shadow:var(--shadow); margin-bottom: 20px;
+}
+.section { margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px dashed var(--border); }
+.section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.section h2{ font-size:16px; font-weight: 600; margin-bottom:12px; color:#111827; }
+
+/* INPUTS & FORMS */
+label { display: block; font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 4px; }
+input,select,textarea{
+  width:100%; box-sizing: border-box; border:1px solid var(--border); border-radius:8px;
+  padding:10px 12px; background:#fff; font-size:14px; color: var(--text); transition: all 0.2s; font-family: inherit;
+}
+input:read-only { background-color: #f9fafb; color: #6b7280; cursor: default; }
+input:focus,select:focus,textarea:focus{
+  border-color:var(--primary); box-shadow:0 0 0 3px rgba(37,99,235,0.15); outline:none;
+}
+textarea { min-height: 100px; resize: vertical; }
+.row{ display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap:12px; margin-top: 12px; }
+.flex-row { display: flex; gap: 10px; align-items: flex-end; }
+
+/* CHECKBOXES DINAMICOS */
+.suboptions-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 8px; }
+.check-card {
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px;
+  border: 1px solid var(--border); border-radius: 8px; background: #fff;
+  cursor: pointer; transition: 0.2s; font-size: 13px; line-height: 1.4;
+}
+.check-card:hover { border-color: var(--primary); background: var(--primary-light); }
+.check-card input[type="checkbox"] { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--primary); cursor: pointer; }
+
+/* BUTTONS */
+.btn{
+  background:var(--primary); color:white; border:none; padding:10px 18px;
+  border-radius:8px; font-weight:600; font-size: 14px; cursor:pointer; transition:0.2s;
+  display: inline-flex; align-items: center; justify-content: center; height: 40px;
+}
+.btn:hover{ background:var(--primary-hover); transform: translateY(-1px); }
+.btn.ghost{ background:transparent; border:1px solid var(--border); color:var(--text); }
+.btn.ghost:hover{ border-color: var(--primary); color: var(--primary); background:#eff6ff; }
+
+/* EXTRAS */
+.info-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid var(--border); }
+.tag{ background:#d1fae5; color:#065f46; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:600; }
+.hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.input-error { border-color: #ef4444 !important; background-color: #fef2f2 !important; }
+
+/* HISTORIAL Y STATS */
+.history{ max-height:600px; overflow-y:auto; padding-right: 4px; }
+.history::-webkit-scrollbar { width: 6px; }
+.history::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+.entry{
+  background:white; border-radius:10px; padding:14px; border:1px solid var(--border);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05); margin-bottom:12px; transition: 0.2s;
+  /* Estilos para edición/eliminación */
+  display: flex; justify-content: space-between;
+}
+.entry:hover { border-color: var(--primary); }
+.entry h4{ margin:0 0 6px 0; font-size:14px; color: var(--primary); }
+
+/* Nuevos estilos para botones de acción en historial */
+.entry-content { flex-grow: 1; }
+.entry-actions { 
+  display: flex; gap: 8px; margin-left: 15px; flex-shrink: 0;
+  align-items: center;
+}
+.entry-btn {
+  background: transparent; color: var(--muted); border: 1px solid var(--border);
+  padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
+  cursor: pointer; transition: 0.2s; height: 28px;
+}
+.entry-btn:hover { border-color: var(--primary); color: var(--primary); background: #eff6ff; }
+.entry-btn.delete:hover { border-color: #ef4444; color: #ef4444; background: #fef2f2; }
+
+
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.stat { background: var(--bg); padding: 10px; border-radius: 8px; text-align: center; }
+.stat .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.stat .value { font-size: 20px; font-weight: 700; color: var(--primary); }
+</style>
+
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <div class="brand">
+      <div class="logo">MS</div>
+      <div class="title">
+        <h1>Mantenimientos</h1>
+        <p>Mesa de Servicio TIC</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn ghost" onclick="location.href='index.html'">← Volver</button>
+      <button class="btn" id="saveTop">Finalizar Mantenimiento</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card" aria-labelledby="form-title">
+      <div class="info-row">
+        <strong id="form-title">Nuevo Mantenimiento</strong>
+        <div class="tag">Sistema Activo</div>
+      </div>
+
+      <div class="section">
+        <h2>1. Datos del Cliente</h2>
+        <div class="flex-row">
+          <div style="flex:1">
+             <label>Buscar Cliente</label>
+             <select id="selectCliente"><option value="">-- Cargando clientes --</option></select>
+          </div>
+          <button class="btn ghost" id="syncClients" title="Actualizar lista">↻</button>
+        </div>
+        <div class="row">
+          <div><label>ID Cliente</label><input id="clienteId" readonly tabIndex="-1"/></div>
+          <div style="grid-column: span 2"><label>Nombre</label><input id="clienteNombre" readonly tabIndex="-1"/></div>
+          <div><label>Teléfono</label><input id="clienteTelefono" readonly tabIndex="-1"/></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>2. Datos del Equipo</h2>
+        <div class="flex-row">
+          <div style="flex:1">
+            <label>Buscar Equipo</label>
+            <select id="selectEquipo"><option value="">-- Cargando equipos --</option></select>
+          </div>
+          <button class="btn ghost" id="syncEquip" title="Actualizar lista">↻</button>
+        </div>
+
+        <div class="row">
+          <div><label>ID Equipo</label><input id="equipoId" readonly tabIndex="-1"/></div>
+          <div><label>Referencia / Modelo</label><input id="referencia" readonly tabIndex="-1"/></div>
+          <div><label>Marca</label><input id="marca" readonly tabIndex="-1"/></div>
+          <div><label>Tipo</label><input id="tipo" readonly tabIndex="-1"/></div>
+        </div>
+
+        <div class="row">
+          <div><label>Procesador</label><input id="procesador" readonly tabIndex="-1"/></div>
+          <div><label>RAM</label><input id="ram" readonly tabIndex="-1"/></div>
+          <div><label>Pantalla</label><input id="pantalla" readonly tabIndex="-1"/></div>
+          <div><label>Serial</label><input id="serial" readonly tabIndex="-1"/></div>
+        </div>
+
+        <div class="row">
+          <div style="grid-column: span 2"><label>Ubicación</label><input id="ubicacion" readonly tabIndex="-1"/></div>
+        </div>
+
+        <div style="margin-top:15px">
+          <label>Descripción de Ingreso (Texto automático y editable)</label>
+          <textarea id="descripcion" placeholder="Seleccione un equipo para generar la descripción automática..."></textarea>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>3. Detalles del Servicio</h2>
+        <label>Tipo de Mantenimiento</label>
+        <select id="tipoMant" style="font-weight:600; color:var(--primary)">
+          <option value="">-- Selecciona tipo --</option>
+          <option value="predictivo">Predictivo</option>
+          <option value="preventivo_hw">Preventivo hardware</option>
+          <option value="preventivo_sw">Preventivo software</option>
+          <option value="correctivo_hw">Correctivo hardware</option>
+          <option value="correctivo_sw">Correctivo software</option>
+          <option value="capacitacion">Capacitación</option>
+        </select>
+
+        <div id="subOpcionesBox" style="margin-top:15px; display:none; background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px dashed var(--border);">
+          <label style="margin-bottom:8px; display:block;">Lista de chequeo (Opciones específicas)</label>
+          <div id="subOpcionesContainer" class="suboptions-container"></div>
+        </div>
+
+        <div style="margin-top:15px">
+          <label>Solución Aplicada / Detalle Técnico</label>
+          <textarea id="detalleAccion" placeholder="Describe lo realizado: p.ej. 'Se reconectó tarjeta Wi‑Fi, prueba OK'"></textarea>
+          <div id="detallePreview" class="hint" style="margin-top:8px; font-style:italic">No hay detalles seleccionados</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>4. Cierre y Responsable</h2>
+        <div class="flex-row">
+          <div style="flex:1">
+            <label>Técnico Asignado</label>
+            <select id="selectTecnico"><option value="">-- Cargando técnicos --</option></select>
+          </div>
+          <button class="btn ghost" id="syncTech" title="Actualizar">↻</button>
+        </div>
+
+        <div class="row">
+          <div><label>ID Técnico</label><input id="tecnicoId" readonly tabIndex="-1"/></div>
+          <div><label>Nombre</label><input id="tecnicoNombre" readonly tabIndex="-1"/></div>
+          <div><label>Fecha Realización</label><input id="fecha" type="date"/></div>
+        </div>
+
+        <div style="margin-top:15px">
+          <label>Problema Reportado (Motivo principal)</label>
+          <input id="problema" placeholder="Ej: El equipo no enciende, pantalla azul, lento..."/>
+        </div>
+
+        <div style="margin-top:15px">
+          <label>Repuestos / Acciones Adicionales</label>
+          <textarea id="acciones" placeholder="Piezas cambiadas, pruebas de estrés, observaciones finales"></textarea>
+        </div>
+
+        <div class="row" style="align-items:end">
+          <div style="width: 100%"><label>Nº Factura (Generado Automáticamente)</label><input id="factura" readonly placeholder="Se generará al finalizar: FACR_..." style="background-color: #f3f4f6; font-weight: bold; color: var(--primary);"/></div>
+        </div>
+
+        <div style="margin-top: 25px; display:flex; gap: 10px; flex-direction: column;">
+            <button class="btn" id="saveBtn" style="width:100%; font-size:16px; padding: 12px;">Finalizar Mantenimiento</button>
+            <button class="btn ghost" id="clearBtn">Limpiar Formulario</button>
+        </div>
+
+        <div id="formStatus" class="hint" style="margin-top:15px; text-align: center; font-weight: 600; font-size: 14px;"></div>
+      </div>
+    </section>
+
+    <aside>
+      <section class="card">
+        <div class="stats">
+          <div class="stat"><div class="label">Registros</div><div class="value" id="localCount">0</div></div>
+          <div class="stat"><div class="label">Sincronizado</div><div class="value" id="lastSync" style="font-size:11px; display:flex; align-items:center; justify-content:center; height:24px">—</div></div>
+        </div>
+
+        <div style="border-top:1px solid var(--border); padding-top:15px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <h3 style="margin:0; font-size:15px;">Historial Local</h3>
+            <span class="tag" style="font-size:10px; padding:2px 8px">Recientes</span>
+            </div>
+
+            <div id="history" class="history"><div class="hint">No hay registros locales aún.</div></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer style="text-align:center; padding:20px; color:var(--muted); font-size:12px;">
+    &copy; Mesa de Servicio TIC - Sistema de Gestión
+  </footer>
+</div>
+
+<script>
+/* ---------- Config (URLs Corregidas) ---------- */
+// API para CARGAR CLIENTES (URL corregida y separada)
+const CLIENTES_API_URL = "https://script.google.com/macros/s/AKfycbxSCYkEZy22IRhMRHUhnKmYCwsb6I4gMWc7V32dhkVyJVnk7BvEusBI09bx-BfpKSnq/exec";
+
+// API para GUARDAR/ELIMINAR/EDITAR MANTENIMIENTO
+const MAINTENANCE_API_URL = "https://script.google.com/macros/s/AKfycbwif0CDBH_AAGMBe68rS7r0UZCPljMmcrTwrnHrtmu2kXWHC4kYfX-Rm9DEJgoZ3MH5/exec";
+
+const DB_KEY = 'ms_demo_v1_final';
+const $ = id => document.getElementById(id);
+
+/* refs */
+const refs = {
+  selectCliente: $('selectCliente'), clienteId: $('clienteId'), clienteNombre: $('clienteNombre'), clienteTelefono: $('clienteTelefono'),
+  selectEquipo: $('selectEquipo'), equipoId: $('equipoId'), referencia: $('referencia'), marca: $('marca'), tipo: $('tipo'),
+  procesador: $('procesador'), ram: $('ram'), pantalla: $('pantalla'), serial: $('serial'), ubicacion: $('ubicacion'), descripcion: $('descripcion'),
+  tipoMant: $('tipoMant'), subOpcionesBox: $('subOpcionesBox'), subOpcionesContainer: $('subOpcionesContainer'), detalleAccion: $('detalleAccion'), detallePreview: $('detallePreview'),
+  selectTecnico: $('selectTecnico'), tecnicoId: $('tecnicoId'), tecnicoNombre: $('tecnicoNombre'),
+  fecha: $('fecha'), problema: $('problema'), acciones: $('acciones'), factura: $('factura'),
+  saveBtn: $('saveBtn'), clearBtn: $('clearBtn'), syncClients: $('syncClients'), syncEquip: $('syncEquip'), syncTech: $('syncTech'),
+  history: $('history'), formStatus: $('formStatus'),
+  localCount: $('localCount'), lastSync: $('lastSync'), saveTop: $('saveTop')
+};
+
+/* ---------- Estado de Edición (NUEVO) ---------- */
+/** @type {string|null} ID del registro que se está editando. Null si es un registro nuevo. */
+let currentEditId = null; 
+
+/* ---------- Storage helpers ---------- */
+function loadDB(){ try { return JSON.parse(localStorage.getItem(DB_KEY)) || {clientes:[],equipos:[],tecnicos:[],mantenimientos:[]} } catch(e){ return {clientes:[],equipos:[],tecnicos:[],mantenimientos:[]} } }
+function saveDB(db){ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+
+/* ---------- Fetch helper ---------- */
+async function fetchJson(url){
+  const r = await fetch(url);
+  const t = await r.text();
+  try { return JSON.parse(t); } catch(e){ throw new Error('Respuesta no JSON'); }
+}
+
+/* ---------- Populate helpers ---------- */
+function populateSelect(el, items, labelFn, valueFn, emptyLabel='-- Selecciona --'){
+  el.innerHTML = '<option value="">' + emptyLabel + '</option>';
+  items.forEach(it=>{
+    const opt = document.createElement('option');
+    opt.value = valueFn(it);
+    opt.textContent = labelFn(it);
+    el.appendChild(opt);
+  });
+}
+
+/* ---------- Load clients/equipos/tecnicos (loadClientes usa CLIENTES_API_URL) ---------- */
+async function loadClientes(showMsg=true){
+  if(showMsg) setFormStatus('Cargando clientes...');
+  try{
+    const data = await fetchJson(CLIENTES_API_URL + '?sheet=clientes');
+    if(!Array.isArray(data)) throw new Error('Formato inesperado clientes');
+    const mapped = data.map(r=>({ id:(r.id||r.Id||r.ID||'').toString().trim(), nombre:(r.nombre||r.Nombre||r.name||'').toString().trim(), telefono:(r.telefono||r.phone||'').toString().trim(), raw:r }));
+    const db = loadDB(); db.clientes = mapped; saveDB(db);
+    const valid = mapped.filter(c=>c.nombre && c.nombre.length>0);
+    populateSelect(refs.selectCliente, valid, c => (c.id ? c.id + ' — ' : '') + c.nombre + (c.telefono ? ' • ' + c.telefono : ''), c => c.id, '-- Selecciona un cliente --');
+    setFormStatus('Clientes cargados: ' + valid.length);
+    refs.lastSync.textContent = new Date().toLocaleTimeString();
+    return mapped;
+  }catch(err){
+    setFormStatus('Error cargando clientes', true);
+    const db = loadDB(); populateSelect(refs.selectCliente, db.clientes||[], c => (c.id?c.id+' — ':'') + c.nombre, c=>c.id); return db.clientes||[];
+  }
+}
+
+async function loadEquipos(showMsg=true){
+  if(showMsg) setFormStatus('Cargando equipos...');
+  try{
+    const EQUIPOS_URL = "https://script.google.com/macros/s/AKfycbwdBp5mpF3NddioyAQyc0FjdpMh6chAWKSH6AlIgVdYCb_6LOvPImsPCbGkiJAQBPHa/exec";
+    
+    const data = await fetchJson(EQUIPOS_URL + '?sheet=equipos');
+    if(!Array.isArray(data)) throw new Error('Formato inesperado equipos');
+    const mapped = data.map(r=>({ id:(r.id||r.Id||r.ID||'').toString().trim(), referencia:(r.referencia||r.Ref||'').toString().trim(), marca:(r.marca||r.Marca||'').toString().trim(), tipo:(r.tipo||r.Tipo||'').toString().trim(), procesador:(r.procesador||'').toString().trim(), ram:(r.ram||'').toString().trim(), pantalla:(r.pantalla||'').toString().trim(), serial:(r.serial||'').toString().trim(), ubicacion:(r.ubicacion||'').toString().trim(), raw:r }));
+    const db = loadDB(); db.equipos = mapped; saveDB(db);
+    populateSelect(refs.selectEquipo, mapped, e => (e.id ? e.id + ' — ' : '') + (e.referencia || e.marca || e.tipo || '(sin ref)'), e => e.id, '-- Selecciona un equipo --');
+    setFormStatus('Equipos cargados: ' + mapped.length);
+    refs.lastSync.textContent = new Date().toLocaleTimeString();
+    return mapped;
+  }catch(err){
+    setFormStatus('Error cargando equipos', true);
+    const db = loadDB(); populateSelect(refs.selectEquipo, db.equipos||[], e=> (e.id?e.id+' — ':'')+(e.referencia||e.marca||e.tipo), e=>e.id); return db.equipos||[];
+  }
+}
+
+async function loadTecnicos(showMsg=true){
+  if(showMsg) setFormStatus('Cargando técnicos...');
+  try{
+    const TECNICOS_URL = "https://script.google.com/macros/s/AKfycby5MdiYiLwjBP3Rbrh93Y3SIvlQlMgToTukJwRIu-yOBKqpS2TDECgncTunpvbPQXK4/exec?sheet=tecnicos";
+    
+    const data = await fetchJson(TECNICOS_URL);
+    
+    if(!Array.isArray(data)) throw new Error('Formato inesperado técnicos');
+    const mapped = data.map(r=>({
+      id: (r.id||r.Id||r.ID||'').toString().trim(),
+      nombre: (r.nombre||r.Nombre||r.name||'').toString().trim(),
+      raw: r
+    }));
+    const db = loadDB(); db.tecnicos = mapped; saveDB(db);
+    populateSelect(refs.selectTecnico, mapped, t => (t.id ? t.id + ' — ' : '') + (t.nombre || '(sin nombre)'), t => t.id, '-- Selecciona un técnico --');
+    setFormStatus('Técnicos cargados: ' + mapped.length);
+    refs.lastSync.textContent = new Date().toLocaleTimeString();
+    return mapped;
+  }catch(err){
+    setFormStatus('Error cargando técnicos', true);
+    const db = loadDB(); populateSelect(refs.selectTecnico, db.tecnicos||[], t=> (t.id?t.id+' — ':'')+(t.nombre||''), t=>t.id);
+    return db.tecnicos||[];
+  }
+}
+
+/* ---------- Autofill handlers (Se mantienen iguales) ---------- */
+refs.selectEquipo.addEventListener('change', ()=>{
+  const v = refs.selectEquipo.value;
+  if(!v){ clearEquipo(); return; }
+  const db = loadDB(); const found = (db.equipos||[]).find(e=>e.id===v);
+  if(found) fillEquipo(found); else { try{ fillEquipo(JSON.parse(v)); }catch(e){ setFormStatus('Equipo no encontrado', true); } }
+});
+
+function fillEquipo(e){
+  refs.equipoId.value = e.id || '';
+  refs.referencia.value = e.referencia || '';
+  refs.marca.value = e.marca || '';
+  refs.tipo.value = e.tipo || '';
+  refs.procesador.value = e.procesador || '';
+  refs.ram.value = e.ram || '';
+  refs.pantalla.value = e.pantalla || '';
+  refs.serial.value = e.serial || '';
+  if(refs.ubicacion) refs.ubicacion.value = e.ubicacion || '';
+  
+  const descText = `El cliente presenta su equipo con número de ID: ${e.id || 'N/A'}.\n\n` +
+            `Se recibe el dispositivo tipo ${e.tipo || 'N/A'} de la marca ${e.marca || 'N/A'}. ` +
+            `Referencia: ${e.referencia || 'No especificada'}.\n` +
+            `Características técnicas: Procesador ${e.procesador || 'N/A'} con ${e.ram || 'N/A'} de memoria RAM.\n\n` +
+            `Estado de recepción / Observaciones adicionales:`;
+            
+  refs.descripcion.value = descText;
+}
+
+function clearEquipo(){ ['equipoId','referencia','marca','tipo','procesador','ram','pantalla','serial','ubicacion','descripcion'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; }); }
+
+refs.selectCliente.addEventListener('change', ()=>{
+  const v = refs.selectCliente.value;
+  if(!v){ refs.clienteId.value=refs.clienteNombre.value=refs.clienteTelefono.value=''; return; }
+  const db = loadDB(); const found = (db.clientes||[]).find(c=>c.id===v);
+  if(found){ refs.clienteId.value=found.id; refs.clienteNombre.value=found.nombre; refs.clienteTelefono.value=found.telefono; return; }
+  try{ const o = JSON.parse(v); refs.clienteId.value=o.id||''; refs.clienteNombre.value=o.nombre||''; refs.clienteTelefono.value=o.telefono||''; }catch(e){ setFormStatus('Cliente no encontrado', true); }
+});
+
+refs.selectTecnico.addEventListener('change', ()=>{
+  const v = refs.selectTecnico.value;
+  if(!v){ refs.tecnicoId.value=refs.tecnicoNombre.value=''; return; }
+  const db = loadDB(); const found = (db.tecnicos||[]).find(t=>t.id===v);
+  if(found){ refs.tecnicoId.value=found.id; refs.tecnicoNombre.value=found.nombre; return; }
+  try{ const o = JSON.parse(v); refs.tecnicoId.value=o.id||''; refs.tecnicoNombre.value=o.nombre||''; }catch(e){ setFormStatus('Técnico no encontrado', true); }
+});
+
+/* ---------- Detalle dinámico (Se mantiene igual) ---------- */
+const OPCIONES = {
+  predictivo: ['Inspección visual placas','Prueba de rendimiento','Revisión ventilación','Verif. firmware/BIOS','Verif. conectividad'],
+  preventivo_hw: ['Limpieza física interna/externa', 'Cambio pasta térmica', 'Actualización BIOS', 'Verificación respaldos', 'Chequeo baterías/UPS'],
+  preventivo_sw: ['Actualización Office','Instalación programas','Activación licencias','Utilidades y parches', 'Limpieza temporales'],
+  correctivo_hw: ['Cambio puertos/buses','Reemplazo RAM','Reemplazo Motherboard','Reemplazo Procesador','Cambio Disco/SSD','Reemplazo Ventilador','Fuente de Poder','Tarjeta Wi‑Fi'],
+  correctivo_sw: ['Reinstalación SO','Drivers/Controladores','Eliminación Malware','Restaurar Backup','Recuperación datos'],
+  capacitacion: ['Uso básico del PC','Excel básico','Manejo correo/agenda','Accesos y seguridad']
+};
+
+$('tipoMant').addEventListener('change', e=>{
+  const t = e.target.value;
+  refs.subOpcionesContainer.innerHTML = '';
+  if(!t || !OPCIONES[t]){ refs.subOpcionesBox.style.display='none'; refs.detallePreview.textContent='No hay detalles seleccionados'; return; }
+  refs.subOpcionesBox.style.display='block';
+  OPCIONES[t].forEach((label,i)=>{
+    const id = 'opt_'+t+'_'+i;
+    const wrapper = document.createElement('label'); wrapper.className = 'check-card';
+    const cb = document.createElement('input'); cb.type='checkbox'; cb.id=id; cb.dataset.opt=label; cb.addEventListener('change', updateDetallePreview);
+    const span = document.createElement('span'); span.textContent = label;
+    wrapper.appendChild(cb); wrapper.appendChild(span); refs.subOpcionesContainer.appendChild(wrapper);
+  });
+  updateDetallePreview();
+});
+refs.detalleAccion.addEventListener('input', updateDetallePreview);
+function updateDetallePreview(){
+  const checked = Array.from(refs.subOpcionesContainer.querySelectorAll('input[type=checkbox]:checked')).map(n=>n.dataset.opt);
+  const txt = refs.detalleAccion.value.trim();
+  let preview = '';
+  if(checked.length) preview = 'Seleccionado: ' + checked.join('; ');
+  if(txt) preview += (preview ? ' · ' : '') + 'Detalle: ' + txt;
+  refs.detallePreview.textContent = preview || 'No hay detalles seleccionados';
+}
+
+/* ---------- Funciones de Gestión (NUEVAS Y COMPLETADAS) ---------- */
+
+/**
+ * Función auxiliar para limpiar todos los campos del formulario y el estado de edición.
+ */
+function clearFormFields() {
+    clearEquipo(); 
+    refs.selectEquipo.value = ''; 
+    refs.selectCliente.value = ''; 
+    refs.selectTecnico.value = ''; 
+    refs.clienteId.value = refs.clienteNombre.value = refs.clienteTelefono.value = '';
+    refs.tecnicoId.value = refs.tecnicoNombre.value = '';
+    refs.problema.value = ''; 
+    refs.acciones.value = ''; 
+    refs.factura.value = ''; 
+    refs.tipoMant.value = ''; 
+    refs.subOpcionesContainer.innerHTML = ''; 
+    refs.subOpcionesBox.style.display = 'none'; 
+    refs.detalleAccion.value = ''; 
+    updateDetallePreview();
+    
+    // Reset edit state
+    currentEditId = null;
+    refs.saveBtn.textContent = 'Guardar Mantenimiento';
+    refs.saveTop.textContent = 'Guardar Mantenimiento';
+}
+
+/**
+ * Función auxiliar para llenar el formulario con los datos de un registro.
+ * @param {object} record - El objeto de registro de mantenimiento.
+ */
+function fillForm(record) {
+    // 1. Cliente/Equipo/Técnico (Selects y campos relacionados)
+    refs.selectCliente.value = record.clienteId || '';
+    refs.clienteId.value = record.clienteId || '';
+    refs.clienteNombre.value = record.clienteNombre || '';
+    refs.clienteTelefono.value = record.clienteTelefono || '';
+
+    refs.selectEquipo.value = record.equipoId || '';
+    refs.equipoId.value = record.equipoId || '';
+    refs.referencia.value = record.referencia || '';
+    refs.marca.value = record.marca || '';
+    refs.tipo.value = record.tipoEquipo || ''; // Usar 'tipoEquipo' del registro
+    refs.procesador.value = record.procesador || '';
+    refs.ram.value = record.ram || '';
+    refs.pantalla.value = record.pantalla || '';
+    refs.serial.value = record.serial || '';
+    if (refs.ubicacion) refs.ubicacion.value = record.ubicacion || '';
+    refs.descripcion.value = record.descripcion || '';
+
+    refs.selectTecnico.value = record.tecnicoId || '';
+    refs.tecnicoId.value = record.tecnicoId || '';
+    refs.tecnicoNombre.value = record.tecnicoNombre || '';
+
+    // 2. Detalles de Mantenimiento
+    refs.fecha.value = record.fecha ? record.fecha.slice(0, 10) : new Date().toISOString().slice(0, 10);
+    refs.problema.value = record.problema || '';
+    refs.acciones.value = record.acciones || '';
+    refs.factura.value = record.factura || '';
+
+    // 3. Opciones dinámicas (tipoMant y subOpciones)
+    const tipoMant = record.tipoMantenimiento || '';
+    refs.tipoMant.value = tipoMant;
+    
+    // Simular el cambio de tipoMant para generar los checkboxes
+    refs.subOpcionesContainer.innerHTML = '';
+    let subOpcionesArray = [];
+    try {
+        subOpcionesArray = (record.subOpciones && typeof record.subOpciones === 'string') ? JSON.parse(record.subOpciones) : [];
+    } catch(e) {
+        // En caso de error en JSON.parse, dejar vacío
+        subOpcionesArray = [];
+    }
+    
+    if (tipoMant && OPCIONES[tipoMant]) { 
+        refs.subOpcionesBox.style.display = 'block';
+        OPCIONES[tipoMant].forEach((label, i) => {
+            const id = 'opt_' + tipoMant + '_' + i;
+            const wrapper = document.createElement('label'); wrapper.className = 'check-card';
+            const cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = id; cb.dataset.opt = label; 
+            cb.checked = subOpcionesArray.includes(label); // Marcar si está en el registro
+            cb.addEventListener('change', updateDetallePreview);
+            const span = document.createElement('span'); span.textContent = label;
+            wrapper.appendChild(cb); wrapper.appendChild(span); refs.subOpcionesContainer.appendChild(wrapper);
+        });
+    } else {
+        refs.subOpcionesBox.style.display = 'none';
+    }
+    
+    refs.detalleAccion.value = record.detalleAccion || '';
+    updateDetallePreview();
+}
+
+/**
+ * Carga un registro existente al formulario para edición.
+ * @param {string} id - ID del registro de mantenimiento.
+ */
+function editMaintenance(id) {
+    const db = loadDB();
+    const record = (db.mantenimientos || []).find(r => r.id === id);
+
+    if (record) {
+        fillForm(record); // Llenar el formulario con el registro
+        
+        currentEditId = id; // Establecer el ID de edición
+        
+        // Cambiar el texto de los botones
+        refs.saveBtn.textContent = 'Actualizar Mantenimiento';
+        refs.saveTop.textContent = 'Actualizar Mantenimiento';
+        
+        setFormStatus(`Cargando registro ${id} para edición.`, false);
+        window.scrollTo(0, 0); // Opcional: Desplazarse al inicio del formulario
+    } else {
+        setFormStatus(`Error: No se encontró el registro ${id} localmente.`, true);
+    }
+}
+
+/**
+ * Elimina un registro de mantenimiento (localmente y en el servidor).
+ * @param {string} id - ID del registro de mantenimiento.
+ */
+async function deleteMaintenance(id) {
+    if (!confirm(`¿Estás seguro de que quieres eliminar el registro de mantenimiento ${id} localmente y en la nube? Esta acción es irreversible.`)) {
+        return;
+    }
+
+    setFormStatus(`Eliminando registro ${id}...`);
+
+    // 1. ELIMINAR LOCALMENTE
+    const db = loadDB();
+    const initialLength = db.mantenimientos.length;
+    db.mantenimientos = db.mantenimientos.filter(r => r.id !== id);
+    saveDB(db);
+    
+    if (db.mantenimientos.length === initialLength) {
+        setFormStatus(`Error: No se encontró el registro ${id} localmente.`, true);
+        return;
+    } else {
+        renderHistory(); // Actualiza la vista inmediatamente
+        setFormStatus(`Registro ${id} eliminado localmente. Intentando eliminar en servidor...`);
+        clearFormFields(); // Limpiar el formulario si el registro eliminado era el que se estaba editando
+    }
+
+    // 2. ELIMINAR EN SERVIDOR (Requiere Apps Script para manejar la acción 'delete')
+    try {
+        const fd = new FormData();
+        fd.append('sheet', 'mantenimiento');
+        fd.append('action', 'delete'); // Parámetro clave para tu Apps Script
+        fd.append('id', id);
+
+        const res = await fetch(MAINTENANCE_API_URL, { method: 'POST', body: fd });
+        const txt = await res.text();
+        let json = null;
+        try { json = JSON.parse(txt); } catch (e) { }
+
+        if (json && json.ok) {
+            setFormStatus(`Registro ${id} eliminado y sincronizado.`, false);
+        } else {
+            setFormStatus(`Registro ${id} eliminado localmente. Error en servidor.`, true);
+        }
+    } catch (err) {
+        setFormStatus(`Registro ${id} eliminado localmente. Error de conexión con servidor.`, true);
+    }
+}
+
+/* ---------- Guardar/Actualizar mantenimiento (submitMaintenance usa MAINTENANCE_API_URL) ---------- */
+refs.saveBtn.addEventListener('click', submitMaintenance);
+refs.saveTop.addEventListener('click', submitMaintenance);
+
+async function submitMaintenance(){
+  const equipoId = refs.equipoId.value;
+  const problema = refs.problema.value.trim();
+  
+  // Validación
+  if(!equipoId){ refs.equipoId.classList.add('input-error'); setFormStatus('Selecciona un equipo antes de guardar.', true); return; } else refs.equipoId.classList.remove('input-error');
+  if(!problema){ refs.problema.classList.add('input-error'); setFormStatus('Describe el problema reportado.', true); refs.problema.focus(); return; } else refs.problema.classList.remove('input-error');
+
+  const db = loadDB(); db.mantenimientos = db.mantenimientos || [];
+  
+  const isEditing = currentEditId !== null;
+  const id = isEditing ? currentEditId : 'M-'+Date.now().toString(36).toUpperCase();
+  const numFactura = isEditing ? refs.factura.value : 'FACR_' + id; // Reutilizar factura si se edita
+  const action = isEditing ? 'edit' : 'save'; // Acción para el Apps Script
+
+  const tipoMantenimiento = $('tipoMant').value || '';
+  const subOpciones = Array.from(refs.subOpcionesContainer.querySelectorAll('input[type=checkbox]:checked')).map(c=>c.dataset.opt);
+  const detalle = refs.detalleAccion.value || '';
+
+  // Campos comunes
+  const updatedFields = {
+    equipoId: refs.equipoId.value, referencia: refs.referencia.value, marca: refs.marca.value, tipoEquipo: refs.tipo.value,
+    procesador: refs.procesador.value, ram: refs.ram.value, pantalla: refs.pantalla.value, serial: refs.serial.value,
+    ubicacion: refs.ubicacion ? refs.ubicacion.value : '', descripcion: refs.descripcion.value,
+    clienteId: refs.clienteId.value||'', clienteNombre: refs.clienteNombre.value||'', clienteTelefono: refs.clienteTelefono.value||'',
+    tecnicoId: refs.tecnicoId.value||'', tecnicoNombre: refs.tecnicoNombre.value||'',
+    fecha: refs.fecha.value || new Date().toISOString().slice(0,10),
+    problema: problema, acciones: refs.acciones.value.trim(), 
+    factura: numFactura,
+    tipoMantenimiento: tipoMantenimiento, subOpciones: JSON.stringify(subOpciones), detalleAccion: detalle,
+    modificación: new Date().toISOString() // Para rastrear la última modificación
+  };
+  
+  let record;
+  if (isEditing) {
+    // Modo Edición: Actualizar registro local
+    const index = db.mantenimientos.findIndex(r => r.id === id);
+    if (index > -1) {
+        // Usar Object.assign para mantener propiedades existentes como 'creación'
+        record = Object.assign(db.mantenimientos[index], updatedFields);
+    } else {
+        // Fallback: Si no se encuentra localmente, guardar como nuevo.
+        setFormStatus('Error: Modo edición falló. Guardando como nuevo.', true);
+        record = Object.assign({ id: 'M-'+Date.now().toString(36).toUpperCase(), creación: updatedFields.modificación }, updatedFields);
+        db.mantenimientos.unshift(record);
+        currentEditId = null; // Resetear el estado de edición forzado
+    }
+  } else {
+    // Modo Nuevo: Crear registro local
+    record = Object.assign({ id: id, creación: updatedFields.modificación }, updatedFields);
+    db.mantenimientos.unshift(record);
+  }
+
+  refs.factura.value = numFactura;
+  saveDB(db);
+  renderHistory();
+  setFormStatus((isEditing ? 'Actualización' : 'Mantenimiento') + ' Finalizado. Factura: ' + numFactura);
+
+  // Sincronización con el servidor
+  try {
+    const fd = new FormData(); 
+    fd.append('sheet','mantenimiento'); 
+    fd.append('action', action); // Enviar acción: 'save' o 'edit'
+    
+    // Añadir todos los campos del registro (incluye id, creación, modificación, etc.)
+    Object.keys(record).forEach(k=>fd.append(k, record[k]===undefined?'':record[k]));
+    
+    const res = await fetch(MAINTENANCE_API_URL, { method:'POST', body: fd });
+    const txt = await res.text(); let json=null; try{ json=JSON.parse(txt);}catch(e){}
+    
+    if(json && json.ok){ 
+      setFormStatus((isEditing ? 'Actualizado' : 'Finalizado') + ' y Sincronizado (Fac: '+numFactura+')'); 
+      refs.lastSync.textContent = new Date().toLocaleTimeString(); 
+      clearFormFields(); // Limpiar el formulario después de guardar/actualizar con éxito
+    } else { 
+      setFormStatus('Guardado local. Servidor respondió error (ver debug).', true); 
+    }
+  } catch(err){ 
+    setFormStatus('Error conexión. Guardado local.', true); 
+  }
+}
+
+/* ---------- History rendering (Actualizada para incluir botones) ---------- */
+function renderHistory(){
+  const db = loadDB(); const items = db.mantenimientos || [];
+  refs.localCount.textContent = items.length || 0;
+  const container = refs.history;
+  if(!items.length){ container.innerHTML = '<div class="hint">No hay registros locales aún.</div>'; return; }
+  container.innerHTML = items.slice(0,20).map(r=>{
+    let sub = '-';
+    if(r.subOpciones) try{ sub = JSON.parse(r.subOpciones).join('; ');}catch(e){ sub = r.subOpciones; }
+    
+    return `<div class="entry">
+        <div class="entry-content">
+          <h4>${r.fecha} — ${r.referencia||r.equipoId||'-'}</h4>
+          <p>${(r.problema||'').slice(0,160)}</p>
+          <div class="hint" style="margin-top:8px">
+            <strong>${r.factura||'Sin Factura'}</strong> · ${r.tipoMantenimiento||'-'}
+          </div>
+        </div>
+        <div class="entry-actions">
+          <button class="entry-btn" onclick="editMaintenance('${r.id}')">Editar</button>
+          <button class="entry-btn delete" onclick="deleteMaintenance('${r.id}')">Eliminar</button>
+          <div style="min-width:120px;text-align:right">
+            <div class="hint">${r.tecnicoNombre||'Sin técnico'}</div>
+            <div style="margin-top:8px;color:var(--muted);font-size:12px">${new Date(r.creación||Date.now()).toLocaleString()}</div>
+          </div>
+        </div>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- UI helpers ---------- */
+function setFormStatus(msg, isErr=false){ refs.formStatus.textContent = msg; refs.formStatus.style.color = isErr ? '#ef4444' : '#059669'; }
+
+/* ---------- Buttons wiring ---------- */
+// Usamos la nueva función clearFormFields que también resetea el estado de edición.
+refs.clearBtn.addEventListener('click', ()=>{
+  clearFormFields();
+  setFormStatus('Formulario limpiado y estado de edición restablecido.');
+});
+refs.syncClients.addEventListener('click', ()=> loadClientes(true));
+refs.syncEquip.addEventListener('click', ()=> loadEquipos(true));
+refs.syncTech.addEventListener('click', ()=> loadTecnicos(true));
+
+/* ---------- Init ---------- */
+(async function init(){
+  refs.fecha.value = new Date().toISOString().slice(0,10);
+  const db = loadDB();
+  // Carga inicial de selects desde localStorage
+  if(db.clientes) populateSelect(refs.selectCliente, db.clientes.filter(c=>c.nombre), c => (c.id?c.id+' — ':'')+c.nombre + (c.telefono? ' • '+c.telefono : ''), c => c.id);
+  if(db.equipos) populateSelect(refs.selectEquipo, db.equipos, e => (e.id?e.id+' — ':'') + (e.referencia||e.marca||e.tipo||'(sin ref)'), e => e.id);
+  if(db.tecnicos) populateSelect(refs.selectTecnico, db.tecnicos, t => (t.id?t.id+' — ':'') + (t.nombre||'(sin nombre)'), t => t.id);
+  
+  // Limpia el formulario y restablece el estado (solo si no se está cargando un ID por URL, pero asumiremos que no)
+  clearFormFields();
+
+  renderHistory();
+  // Sincronización en segundo plano al inicio
+  await loadClientes(false);
+  await loadEquipos(false);
+  await loadTecnicos(false);
+})();
+</script>
+</body>
+</html>
